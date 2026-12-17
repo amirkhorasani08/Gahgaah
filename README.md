@@ -8,7 +8,7 @@
 
 **العربية:** «روزنما» تقويم فارسي (هجري شمسي) لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر، ويعرض التاريخ والساعة بالثواني والمناسبات والعطل الرسمية وأوقات الصلاة لأي مدينة.
 
-[⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/rooznama/releases/latest)
+[⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/Rooznama/releases/latest)
 
 </div>
 
@@ -56,7 +56,7 @@
 
 ## نصب
 
-1. از صفحه [Releases](https://github.com/amirkhorasani08/rooznama/releases/latest) فایل `Rooznama-Setup-x.y.z.exe` را دانلود کنید.
+1. از صفحه [Releases](https://github.com/amirkhorasani08/Rooznama/releases/latest) فایل `Rooznama-Setup-x.y.z.exe` را دانلود کنید.
 2. اجرایش کنید. نصب بدون نیاز به دسترسی ادمین و در پوشه کاربر انجام می‌شود.
 3. اگر ویندوز پیغام **Windows protected your PC** (SmartScreen) داد، روی **More info** و بعد **Run anyway** بزنید؛ این پیغام به خاطر امضا نشدن فایل است.
 4. بعد از نصب، روزنما اجرا می‌شود، آیکونش در کنار ساعت (System Tray) دیده می‌شود و از این به بعد همراه ویندوز بالا می‌آید.
@@ -79,7 +79,7 @@
 نیازمندی‌ها: Node.js 18 یا جدیدتر
 
 ```bash
-git clone https://github.com/amirkhorasani08/rooznama.git
+git clone https://github.com/amirkhorasani08/Rooznama.git
 cd rooznama
 npm install
 npm start                 # اجرا در حالت توسعه
