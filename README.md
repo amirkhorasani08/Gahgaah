@@ -4,9 +4,9 @@
 
 # روزنما · Rooznama
 
-**English:** Rooznama is a Persian (Jalali) calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. It shows the date, a live clock with seconds, Iranian holidays and occasions, and prayer times for any city.
+**English:** Rooznama is a calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
 
-**العربية:** «روزنما» تقويم فارسي (هجري شمسي) لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر، ويعرض التاريخ والساعة بالثواني والمناسبات والعطل الرسمية وأوقات الصلاة لأي مدينة.
+**العربية:** «روزنما» تقويم لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
 
 [⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/Rooznama/releases/latest)
 
@@ -24,7 +24,9 @@
 
 ## امکانات
 
-- 📅 **تقویم ماهانه جلالی** با شروع هفته از شنبه، جمعه‌ها و تعطیلات رسمی به رنگ قرمز و امروز به شکل دایره
+- 📅 **چهار تقویم**: هجری شمسی، هجری قمری، میلادی و شمسی با نام ماه‌های افغانی (حمل، ثور، جوزا…). هر کدام را به عنوان تقویم اصلی انتخاب کنید، تاریخ بقیه به صورت کوچک زیر تقویم نمایش داده می‌شود
+- 🗓️ **تقویم ماهانه** با شروع هفته از شنبه، جمعه‌ها و تعطیلات رسمی به رنگ قرمز و امروز به شکل دایره
+- 🌐 **پنج زبان**: فارسی، دری، پښتو، العربية و English، با دکمه تغییر زبان کنار چرخ‌دنده
 - 🎉 **مناسبت‌ها و تعطیلات**: تعطیلات رسمی (از جمله مناسبت‌های قمری) از [persian-calendar.ir](https://persian-calendar.ir/) و مناسبت‌های ثابت شمسی (یلدا، روز دانشجو، بزرگداشت حافظ و…) داخل خود برنامه؛ با نگه داشتن ماوس روی هر روز، مناسبت آن روز نمایش داده می‌شود
 - 🕒 **ساعت با ثانیه‌شمار** و تاریخ به شکل `۲۷/آذر/۱۴۰۵` به همراه تاریخ میلادی
 - 🕌 **اوقات شرعی** هر شهر، با شمارش معکوس تا اذان بعدی
@@ -46,11 +48,17 @@
 |:---:|:---:|:---:|:---:|
 | <img src="screenshots/theme-ocean.png" width="190"> | <img src="screenshots/theme-sunset.png" width="190"> | <img src="screenshots/theme-forest.png" width="190"> | <img src="screenshots/theme-rose.png" width="190"> |
 
+## تقویم‌ها و زبان‌ها
+
+| قمری · عربی | میلادی · English | افغانی · پښتو | افغانی · دری |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/cal-hijri-ar.png" width="190"> | <img src="screenshots/cal-gregorian-en.png" width="190"> | <img src="screenshots/cal-afghan-ps.png" width="190"> | <img src="screenshots/cal-afghan-prs.png" width="190"> |
+
 ## صفحه تنظیمات
 
 با زدن آیکون چرخ‌دنده پایین تقویم، تنظیمات باز می‌شود:
 
-| تم بنفش | تم ویندوز ۱۱ |
+| فارسی · تم بنفش | English · تم ویندوز ۱۱ |
 |:---:|:---:|
 | <img src="screenshots/settings.png" width="300"> | <img src="screenshots/settings-win11.png" width="300"> |
 
@@ -68,6 +76,7 @@
 - **ماه قبل و بعد:** دکمه‌های بالای تقویم، یا چرخاندن غلتک ماوس روی تقویم. کلیک روی نام ماه شما را به امروز برمی‌گرداند.
 - **مناسبت هر روز:** ماوس را روی آن روز نگه دارید یا رویش کلیک کنید. روزهایی که مناسبت دارند یک نقطه کوچک دارند.
 - **آیکون کنار ساعت:** کلیک چپ تقویم را باز و ثابت نگه می‌دارد؛ کلیک راست منوی «اجرا همراه با ویندوز» و «خروج» را نشان می‌دهد.
+- **تقویم اصلی و زبان:** چرخ‌دنده ← بخش «تقویم». زبان را با دکمه کره کنار چرخ‌دنده هم می‌شود عوض کرد.
 - **تغییر شهر:** چرخ‌دنده ← در بخش «شهر برای اوقات شرعی» نام شهر را بنویسید و یکی از نتایج را انتخاب کنید، یا مختصات را به شکل `عرض, طول` وارد کنید.
 
 ## حذف برنامه
@@ -93,6 +102,7 @@ makensis build/installer.nsi            # ساخت فایل نصبی (NSIS)
 - تعطیلات رسمی: [API تقویم فارسی](https://persian-calendar.ir/)
 - جستجوی شهر: [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/)
 - محاسبات تاریخ جلالی: الگوریتم [jalaali-js](https://github.com/jalaali/jalaali-js)
+- تاریخ قمری: تقویم ام‌القری (ممکن است با تقویم رسمی ایران یک روز اختلاف داشته باشد)
 - فونت: [وزیرمتن](https://github.com/rastikerdar/vazirmatn)
 
 ## درباره

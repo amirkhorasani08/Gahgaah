@@ -246,3 +246,20 @@ select option { background: var(--bg-solid); color: var(--text); }
 }
 [data-theme="rose"] .weekday { color: #fff; }
 [data-theme="rose"] .link.gh, [data-theme="rose"] .link.x { color: #fff; }
+
+/* ---------- v1.2: language menu, LTR ---------- */
+.foot { position: relative; }
+.foot-btns { display: flex; gap: 6px; }
+.lang-menu { position: absolute; bottom: 52px; inset-inline-start: 14px; background: var(--bg-solid); border: 1px solid var(--line); border-radius: 12px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 5; min-width: 130px; }
+.lang-menu button { display: block; width: 100%; text-align: start; border: 0; background: none; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+.lang-menu button:hover, .lang-menu button.on { background: var(--hover); }
+.lang-menu button.on { color: var(--teal); font-weight: 700; }
+.day-info { height: 64px; }
+.day-info .alt { display: block; font-size: 11.5px; opacity: .85; }
+[dir="ltr"] .cal-nav { flex-direction: row-reverse; }
+[dir="ltr"] .hero-clock { text-align: right; }
+[dir="ltr"] .date-en { text-align: right; direction: ltr; }
+[dir="ltr"] .res { text-align: left; }
+
+[dir="ltr"] .clock .sec { margin-left: 4px; }
+[lang="en"] .weekday { font-size: 26px; }

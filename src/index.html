@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
-<title>روزنما</title>
+<title>Rooznama</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,11 +14,11 @@
       <div class="hero-top">
         <div>
           <div id="weekday" class="weekday">—</div>
-          <div id="dateFa" class="date-fa">—</div>
+          <div id="dateMain" class="date-fa">—</div>
         </div>
         <div class="hero-clock">
           <div class="clock"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
-          <div id="dateEn" class="date-en">—</div>
+          <div id="dateAlt" class="date-en">—</div>
         </div>
       </div>
       <div id="todayEvent" class="today-event" hidden></div>
@@ -26,11 +26,11 @@
 
     <div class="cal">
       <div class="cal-nav">
-        <button id="nextM" class="nav-btn" title="ماه بعد">›</button>
-        <button id="monthTitle" class="month-title" title="برگشت به امروز">—</button>
-        <button id="prevM" class="nav-btn" title="ماه قبل">‹</button>
+        <button id="nextM" class="nav-btn" data-i18n-title="next">›</button>
+        <button id="monthTitle" class="month-title" data-i18n-title="today">—</button>
+        <button id="prevM" class="nav-btn" data-i18n-title="prev">‹</button>
       </div>
-      <div class="wd-row"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span class="fri">ج</span></div>
+      <div class="wd-row" id="wdRow"></div>
       <div id="grid" class="grid"></div>
       <div id="dayInfo" class="day-info"></div>
     </div>
@@ -44,83 +44,102 @@
     </div>
 
     <footer class="foot">
-      <button id="gear" class="gear" title="تنظیمات">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.38.3.59.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-      </button>
-      <span class="brand">روزنما</span>
+      <div class="foot-btns">
+        <button id="gear" class="gear" data-i18n-title="settings"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.38.3.59.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+        <button id="langBtn" class="gear" data-i18n-title="lang"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A8 8 0 0 1 5.07 16zm2.95-8H5.07a8 8 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38z"/></svg></button>
+      </div>
+      <span class="brand" data-i18n="brand">روزنما</span>
+      <div id="langMenu" class="lang-menu" hidden></div>
     </footer>
   </section>
 
   <!-- settings view -->
   <section id="setView" hidden>
     <div class="set-head">
-      <button id="back" class="nav-btn" title="بازگشت">›</button>
-      <span>تنظیمات</span>
+      <button id="back" class="nav-btn back-btn" data-i18n-title="back">›</button>
+      <span data-i18n="settings">تنظیمات</span>
     </div>
 
     <div class="set-block">
-      <div class="set-title">شهر برای اوقات شرعی</div>
-      <div class="cur-city">فعلی: <b id="curCity">—</b> <span id="curCoords" class="muted" dir="ltr"></span></div>
+      <div class="set-title" data-i18n="calTitle">تقویم</div>
+      <label class="sel-row"><span data-i18n="mainCal">تقویم اصلی</span>
+        <select id="calSel">
+          <option value="jalali" data-i18n="cal_jalali"></option>
+          <option value="hijri" data-i18n="cal_hijri"></option>
+          <option value="gregorian" data-i18n="cal_gregorian"></option>
+          <option value="afghan" data-i18n="cal_afghan"></option>
+        </select>
+      </label>
+      <label class="sel-row" style="margin-top:8px"><span data-i18n="lang">زبان</span>
+        <select id="langSel"></select>
+      </label>
+    </div>
+
+    <div class="set-block">
+      <div class="set-title" data-i18n="cityTitle">شهر برای اوقات شرعی</div>
+      <div class="cur-city"><span data-i18n="current">فعلی:</span> <b id="curCity">—</b> <span id="curCoords" class="muted" dir="ltr"></span></div>
       <div class="search">
-        <input id="q" type="text" placeholder="نام شهر یا مختصات (مثلاً 35.26, 57.96)" autocomplete="off" spellcheck="false">
-        <button id="go" class="btn">جستجو</button>
+        <input id="q" type="text" data-i18n-ph="ph" autocomplete="off" spellcheck="false">
+        <button id="go" class="btn" data-i18n="search">جستجو</button>
       </div>
       <div id="results" class="results"></div>
     </div>
 
     <div class="set-block">
-      <div class="set-title">اوقات شرعی</div>
-      <label class="sel-row"><span>روش محاسبه</span>
+      <div class="set-title" data-i18n="prayerTitle">اوقات شرعی</div>
+      <label class="sel-row"><span data-i18n="method">روش محاسبه</span>
         <select id="method">
-          <option value="7">مؤسسه ژئوفیزیک دانشگاه تهران</option>
-          <option value="0">شیعه اثنی‌عشری (قم)</option>
-          <option value="4">ام‌القری (مکه)</option>
-          <option value="5">سازمان مساحت مصر</option>
-          <option value="1">دانشگاه علوم اسلامی کراچی</option>
+          <option value="7" data-i18n="m7"></option>
+          <option value="0" data-i18n="m0"></option>
+          <option value="4" data-i18n="m4"></option>
+          <option value="5" data-i18n="m5"></option>
+          <option value="1" data-i18n="m1"></option>
         </select>
       </label>
-      <div class="muted small" style="margin:8px 0 4px">کدام اوقات نمایش داده شود:</div>
+      <div class="muted small" style="margin:8px 0 4px" data-i18n="showWhich"></div>
       <div class="checks" id="prayerChecks"></div>
     </div>
 
     <div class="set-block">
-      <div class="set-title">ظاهر</div>
+      <div class="set-title" data-i18n="look">ظاهر</div>
       <div class="themes" id="themes"></div>
       <label class="range-row">
-        <span>شفافیت</span>
+        <span data-i18n="opacity">شفافیت</span>
         <input id="opacity" type="range" min="30" max="100" step="5"><span id="opacityVal" class="muted"></span>
       </label>
     </div>
 
     <div class="set-block">
       <label class="switch-row">
-        <span>اجرا همراه با ویندوز</span>
+        <span data-i18n="autostart">اجرا همراه با ویندوز</span>
         <input id="autostart" type="checkbox"><span class="switch"></span>
       </label>
       <label class="range-row">
-        <span>مکث قبل از باز شدن</span>
+        <span data-i18n="delay">مکث قبل از باز شدن</span>
         <input id="delay" type="range" min="150" max="1200" step="50"><span id="delayVal" class="muted"></span>
       </label>
     </div>
 
     <div class="set-block about">
-      <div class="set-title">درباره</div>
-      <div class="about-name">روزنما <span id="ver" class="muted"></span></div>
-      <div class="muted small">تقویم جلالی با مناسبت‌ها و اوقات شرعی؛ با نگه‌داشتن ماوس روی ساعت ویندوز باز می‌شود.</div>
+      <div class="set-title" data-i18n="about">درباره</div>
+      <div class="about-name"><span data-i18n="brand">روزنما</span> <span id="ver" class="muted"></span></div>
+      <div class="muted small" data-i18n="aboutText"></div>
       <div class="links">
-        <button class="link gh" data-url="https://github.com/amirkhorasani08">
+        <button class="link gh" data-url="https://github.com/amirkhorasani08/Rooznama">
           <svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          GitHub · amirkhorasani08
+          <bdi dir="ltr">GitHub · amirkhorasani08</bdi>
         </button>
         <button class="link x" data-url="https://x.com/amirkhorasani63">
           <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.3H4.3z"/></svg>
-          ایکس (توییتر) · <bdi dir="ltr">@amirkhorasani63</bdi>
+          <span data-i18n="x">ایکس (توییتر)</span> · <bdi dir="ltr">@amirkhorasani63</bdi>
         </button>
       </div>
     </div>
   </section>
 </div>
 <script src="jalali.js"></script>
+<script src="calendars.js"></script>
+<script src="i18n.js"></script>
 <script src="occasions.js"></script>
 <script src="renderer.js"></script>
 </body>

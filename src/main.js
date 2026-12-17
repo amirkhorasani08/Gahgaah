@@ -22,6 +22,8 @@ const DEFAULTS = {
   firstRunDone: false,
   prayers: ['fajr', 'dhuhr', 'maghrib'],
   theme: 'violet',
+  lang: 'fa',
+  calendar: 'jalali',
   opacity: 100,
 };
 let settings = { ...DEFAULTS };
@@ -221,6 +223,15 @@ ipcMain.on('resize', (_e, h) => {
   winH = nh;
   if (visible && curDisplay) placeWindow(curDisplay, curZone); else win.setSize(WIN_W, winH);
 });
+const TRAY_TXT = {
+  fa: ['نمایش تقویم', 'اجرا همراه با ویندوز', 'خروج', 'روزنما — تقویم'],
+  prs: ['نمایش تقویم', 'اجرا همراه با ویندوز', 'خروج', 'روزنما — تقویم'],
+  ps: ['کلیز ښودل', 'له وینډوز سره پیلول', 'وتل', 'روزنما — کلیز'],
+  ar: ['عرض التقويم', 'التشغيل مع ويندوز', 'خروج', 'روزنما — التقويم'],
+  en: ['Show calendar', 'Start with Windows', 'Quit', 'Rooznama — calendar'],
+};
+const trayTxt = () => TRAY_TXT[settings.lang] || TRAY_TXT.fa;
+ipcMain.on('lang', (_e, l) => { if (TRAY_TXT[l]) { settings.lang = l; if (tray) tray.setToolTip(trayTxt()[3]); } });
 ipcMain.on('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.on('hide', () => hidePopup());
 
@@ -228,12 +239,12 @@ ipcMain.on('hide', () => hidePopup());
 function buildTray() {
   const icon = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 });
   tray = new Tray(icon);
-  tray.setToolTip('روزنما — تقویم جلالی');
+  tray.setToolTip(trayTxt()[3]);
   const menu = () => Menu.buildFromTemplate([
-    { label: 'نمایش تقویم', click: () => { showPopup(); pinned = true; win.focus(); } },
-    { label: 'اجرا همراه با ویندوز', type: 'checkbox', checked: getAutostart(), click: (it) => setAutostart(it.checked) },
+    { label: trayTxt()[0], click: () => { showPopup(); pinned = true; win.focus(); } },
+    { label: trayTxt()[1], type: 'checkbox', checked: getAutostart(), click: (it) => setAutostart(it.checked) },
     { type: 'separator' },
-    { label: 'خروج', click: () => { app.isQuitting = true; app.quit(); } },
+    { label: trayTxt()[2], click: () => { app.isQuitting = true; app.quit(); } },
   ]);
   tray.on('click', () => { if (visible) hidePopup(); else { showPopup(); pinned = true; win.focus(); } });
   tray.on('right-click', () => tray.popUpContextMenu(menu()));

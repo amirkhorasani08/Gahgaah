@@ -1,6 +1,6 @@
 {
   "name": "rooznama",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Rooznama - Persian (Jalali) calendar popup on the Windows taskbar clock",
   "main": "src/main.js",
   "scripts": {
