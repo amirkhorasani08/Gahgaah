@@ -1,0 +1,61 @@
+{
+  "name": "rooznama",
+  "version": "1.1.0",
+  "description": "Rooznama - Persian (Jalali) calendar popup on the Windows taskbar clock",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "author": {
+    "name": "Amir Khorasani",
+    "url": "https://github.com/amirkhorasani08"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "resedit": "^1.7.2"
+  },
+  "productName": "Rooznama",
+  "build": {
+    "appId": "com.amirkhorasani08.rooznama",
+    "productName": "Rooznama",
+    "copyright": "Amir Khorasani",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "${productName}-${version}-${arch}-${target}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Rooznama",
+      "artifactName": "Rooznama-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Rooznama-Portable-${version}.${ext}"
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "fa",
+      "en-US"
+    ],
+    "afterPack": "build/afterPack.js"
+  }
+}

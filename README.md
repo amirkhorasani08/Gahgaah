@@ -1,0 +1,103 @@
+<div align="center">
+
+<img src="build/icon.png" width="96" alt="Rooznama">
+
+# روزنما · Rooznama
+
+**English:** Rooznama is a Persian (Jalali) calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. It shows the date, a live clock with seconds, Iranian holidays and occasions, and prayer times for any city.
+
+**العربية:** «روزنما» تقويم فارسي (هجري شمسي) لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر، ويعرض التاريخ والساعة بالثواني والمناسبات والعطل الرسمية وأوقات الصلاة لأي مدينة.
+
+[⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/rooznama/releases/latest)
+
+</div>
+
+---
+
+## روزنما چیست؟
+
+روزنما یک تقویم جلالی سبک و زیبا برای ویندوز است. کافی است نشانگر ماوس را چند لحظه روی **ساعت گوشه پایین سمت راست صفحه** نگه دارید (بدون کلیک)؛ تقویم بالا می‌آید و وقتی ماوس را دور کنید خودش بسته می‌شود.
+
+<div align="center">
+<img src="screenshots/theme-violet.png" width="300" alt="روزنما - تم بنفش">
+</div>
+
+## امکانات
+
+- 📅 **تقویم ماهانه جلالی** با شروع هفته از شنبه، جمعه‌ها و تعطیلات رسمی به رنگ قرمز و امروز به شکل دایره
+- 🎉 **مناسبت‌ها و تعطیلات**: تعطیلات رسمی (از جمله مناسبت‌های قمری) از [persian-calendar.ir](https://persian-calendar.ir/) و مناسبت‌های ثابت شمسی (یلدا، روز دانشجو، بزرگداشت حافظ و…) داخل خود برنامه؛ با نگه داشتن ماوس روی هر روز، مناسبت آن روز نمایش داده می‌شود
+- 🕒 **ساعت با ثانیه‌شمار** و تاریخ به شکل `۲۷/آذر/۱۴۰۵` به همراه تاریخ میلادی
+- 🕌 **اوقات شرعی** هر شهر، با شمارش معکوس تا اذان بعدی
+  - انتخاب اوقات نمایش داده‌شده: اذان صبح، طلوع آفتاب، اذان ظهر، نماز عصر، اذان مغرب، نماز عشا
+  - انتخاب روش محاسبه: مؤسسه ژئوفیزیک دانشگاه تهران (پیش‌فرض)، شیعه اثنی‌عشری (قم)، ام‌القری، سازمان مساحت مصر، دانشگاه کراچی
+- 🔎 **جستجوی شهر** با نام فارسی یا انگلیسی، یا با وارد کردن عرض و طول جغرافیایی (مثلاً `35.26, 57.96`)
+- 🎨 **۸ تم**: بنفش، ویندوز ۱۱، ویندوز ۱۱ روشن، سیاه و سفید، اقیانوس، غروب، جنگل، گلبهی
+- 🌫️ **اسلایدر شفافیت** برای کل تقویم
+- 🚀 **اجرا همراه با ویندوز** (قابل روشن و خاموش کردن از تنظیمات)
+- 🔤 فونت **وزیرمتن**
+
+## تم‌ها
+
+| بنفش | ویندوز ۱۱ | ویندوز ۱۱ روشن | سیاه و سفید |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/theme-violet.png" width="190"> | <img src="screenshots/theme-win11.png" width="190"> | <img src="screenshots/theme-win11-light.png" width="190"> | <img src="screenshots/theme-mono.png" width="190"> |
+
+| اقیانوس (با همه اوقات) | غروب | جنگل | گلبهی |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/theme-ocean.png" width="190"> | <img src="screenshots/theme-sunset.png" width="190"> | <img src="screenshots/theme-forest.png" width="190"> | <img src="screenshots/theme-rose.png" width="190"> |
+
+## صفحه تنظیمات
+
+با زدن آیکون چرخ‌دنده پایین تقویم، تنظیمات باز می‌شود:
+
+| تم بنفش | تم ویندوز ۱۱ |
+|:---:|:---:|
+| <img src="screenshots/settings.png" width="300"> | <img src="screenshots/settings-win11.png" width="300"> |
+
+## نصب
+
+1. از صفحه [Releases](https://github.com/amirkhorasani08/rooznama/releases/latest) فایل `Rooznama-Setup-x.y.z.exe` را دانلود کنید.
+2. اجرایش کنید. نصب بدون نیاز به دسترسی ادمین و در پوشه کاربر انجام می‌شود.
+3. اگر ویندوز پیغام **Windows protected your PC** (SmartScreen) داد، روی **More info** و بعد **Run anyway** بزنید؛ این پیغام به خاطر امضا نشدن فایل است.
+4. بعد از نصب، روزنما اجرا می‌شود، آیکونش در کنار ساعت (System Tray) دیده می‌شود و از این به بعد همراه ویندوز بالا می‌آید.
+
+## راهنمای استفاده
+
+- **باز کردن تقویم:** ماوس را روی ساعت ویندوز نگه دارید. مدت مکث قبل از باز شدن در تنظیمات قابل تغییر است.
+- **بستن:** ماوس را از روی تقویم و ساعت دور کنید، یا کلید `Esc` را بزنید.
+- **ماه قبل و بعد:** دکمه‌های بالای تقویم، یا چرخاندن غلتک ماوس روی تقویم. کلیک روی نام ماه شما را به امروز برمی‌گرداند.
+- **مناسبت هر روز:** ماوس را روی آن روز نگه دارید یا رویش کلیک کنید. روزهایی که مناسبت دارند یک نقطه کوچک دارند.
+- **آیکون کنار ساعت:** کلیک چپ تقویم را باز و ثابت نگه می‌دارد؛ کلیک راست منوی «اجرا همراه با ویندوز» و «خروج» را نشان می‌دهد.
+- **تغییر شهر:** چرخ‌دنده ← در بخش «شهر برای اوقات شرعی» نام شهر را بنویسید و یکی از نتایج را انتخاب کنید، یا مختصات را به شکل `عرض, طول` وارد کنید.
+
+## حذف برنامه
+
+از **Settings ← Apps ← Installed apps** ویندوز، «روزنما (Rooznama)» را پیدا کنید و Uninstall بزنید.
+
+## ساخت از سورس
+
+نیازمندی‌ها: Node.js 18 یا جدیدتر
+
+```bash
+git clone https://github.com/amirkhorasani08/rooznama.git
+cd rooznama
+npm install
+npm start                 # اجرا در حالت توسعه
+npx electron-builder --win dir --x64    # ساخت نسخه ویندوز در dist/win-unpacked
+makensis build/installer.nsi            # ساخت فایل نصبی (NSIS)
+```
+
+## منابع داده
+
+- اوقات شرعی: [Aladhan API](https://aladhan.com/prayer-times-api)
+- تعطیلات رسمی: [API تقویم فارسی](https://persian-calendar.ir/)
+- جستجوی شهر: [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/)
+- محاسبات تاریخ جلالی: الگوریتم [jalaali-js](https://github.com/jalaali/jalaali-js)
+- فونت: [وزیرمتن](https://github.com/rastikerdar/vazirmatn)
+
+## درباره
+
+- گیت‌هاب: [amirkhorasani08](https://github.com/amirkhorasani08)
+- ایکس (توییتر): [@amirkhorasani63](https://x.com/amirkhorasani63)
+
+مجوز: MIT

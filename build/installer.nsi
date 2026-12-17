@@ -1,0 +1,59 @@
+Unicode true
+SetCompressor /SOLID lzma
+!include "MUI2.nsh"
+!define APPNAME "Rooznama"
+!define APPFA "روزنما"
+!define VERSION "1.1.0"
+!define EXE "Rooznama.exe"
+!define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
+Name "${APPFA} (${APPNAME})"
+OutFile "..\dist\Rooznama-Setup-${VERSION}.exe"
+InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
+RequestExecutionLevel user
+Icon "icon.ico"
+UninstallIcon "icon.ico"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "${APPNAME}"
+VIAddVersionKey "FileDescription" "${APPNAME} Setup"
+VIAddVersionKey "CompanyName" "Amir Khorasani"
+VIAddVersionKey "LegalCopyright" "Amir Khorasani"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+!define MUI_ICON "icon.ico"
+!define MUI_UNICON "icon.ico"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
+!define MUI_FINISHPAGE_RUN_TEXT "اجرای روزنما"
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Farsi"
+
+Section "Install"
+  nsExec::Exec 'taskkill /F /IM ${EXE}'
+  Sleep 500
+  SetOutPath "$INSTDIR"
+  File /r "..\dist\win-unpacked\*.*"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXE}"
+  ; start with Windows
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APPNAME}" '"$INSTDIR\${EXE}" --hidden'
+  WriteRegStr HKCU "${UNKEY}" "DisplayName" "${APPFA} (${APPNAME})"
+  WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${UNKEY}" "Publisher" "Amir Khorasani"
+  WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\${EXE}"
+  WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "${UNKEY}" "URLInfoAbout" "https://github.com/amirkhorasani08"
+  WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
+SectionEnd
+
+Section "Uninstall"
+  nsExec::Exec 'taskkill /F /IM ${EXE}'
+  Sleep 500
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APPNAME}"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Rooznama"
+  DeleteRegKey HKCU "${UNKEY}"
+  Delete "$SMPROGRAMS\${APPNAME}.lnk"
+  RMDir /r "$INSTDIR"
+SectionEnd
