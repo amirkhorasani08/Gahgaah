@@ -4,8 +4,6 @@
 
 # گهگاه · Gahgaah
 
-> نام قبلی: روزنما (Rooznama)
-
 **English:** Gahgaah is a calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
 
 **العربية:** «گهگاه» تقويم لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
