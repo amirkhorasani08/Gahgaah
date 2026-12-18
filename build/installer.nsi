@@ -31,7 +31,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 Section "Install"
   nsExec::Exec 'taskkill /F /IM ${EXE}'
-  ; remove the old Rooznama install (renamed to Gahgaah in 1.3.0); settings are migrated by the app
+  ; remove the install left by the app's old name (up to 1.2.1); settings are migrated by the app
   nsExec::Exec 'taskkill /F /IM Rooznama.exe'
   Sleep 500
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Rooznama"
@@ -59,7 +59,6 @@ Section "Uninstall"
   nsExec::Exec 'taskkill /F /IM ${EXE}'
   Sleep 500
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APPNAME}"
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Rooznama"
   DeleteRegKey HKCU "${UNKEY}"
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   RMDir /r "$INSTDIR"

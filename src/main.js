@@ -1,10 +1,10 @@
-// Gahgaah (گهگاه, formerly Rooznama) — calendar that pops up when the mouse rests
+// Gahgaah (گهگاه) — calendar that pops up when the mouse rests
 // on the Windows taskbar clock (no click needed).
 const { app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-const APP_ID = 'com.amirkhorasani08.rooznama';
+const APP_ID = 'com.amirkhorasani08.gahgaah';
 const UA = 'Gahgaah/' + app.getVersion() + ' (+https://github.com/amirkhorasani08)';
 const POLL_MS = 90;
 const HIDE_AFTER_MS = 450;
@@ -27,7 +27,7 @@ const DEFAULTS = {
   opacity: 100,
 };
 let settings = { ...DEFAULTS };
-// The app was called Rooznama up to v1.2.1: carry its settings over once.
+// Carry settings over once from the app's old name (up to v1.2.1).
 function migrateOldSettings() {
   try {
     if (fs.existsSync(settingsFile())) return;
@@ -64,7 +64,7 @@ function setAutostart(on) {
   try {
     if (on) execFileSync('reg', ['add', RUN_KEY, '/v', 'Gahgaah', '/t', 'REG_SZ', '/d', '"' + exePath() + '" --hidden', '/f'], { stdio: 'ignore', windowsHide: true });
     else execFileSync('reg', ['delete', RUN_KEY, '/v', 'Gahgaah', '/f'], { stdio: 'ignore', windowsHide: true });
-    // remove entries from the old name (Rooznama, up to v1.2.1)
+    // remove autostart entries left by the app's old name (up to v1.2.1)
     for (const old of ['electron.app.Rooznama', 'Rooznama']) {
       try { execFileSync('reg', ['delete', RUN_KEY, '/v', old, '/f'], { stdio: 'ignore', windowsHide: true }); } catch (e) { /* none */ }
     }
