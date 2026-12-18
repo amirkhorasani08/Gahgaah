@@ -13,7 +13,9 @@ let holidays = {};             // "jy-jm" -> [{day, holiday, title}]
 let prayer = null;
 let prayerKey = '';
 
-const t = (key, vars) => I18N.tr(lang, key, vars);
+const MAC_WORDS = [[/ویندوز/g, 'مک'], [/وینډوز/g, 'مک'], [/ويندوز/g, 'ماك'], [/Windows/g, 'macOS']];
+const forMac = (s) => (rz.platform === 'darwin' && typeof s === 'string' ? MAC_WORDS.reduce((a, [re, w]) => a.replace(re, w), s) : s);
+const t = (key, vars) => forMac(I18N.tr(lang, key, vars));
 const D = (s) => I18N.digits(s, lang);
 const calOf = (id) => Calendars[id];
 const dateStr = (cal, date, withSlash) => {

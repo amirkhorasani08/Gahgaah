@@ -10,7 +10,9 @@ const POLL_MS = 90;
 const HIDE_AFTER_MS = 450;
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
-app.setAppUserModelId(APP_ID);
+const IS_MAC = process.platform === 'darwin';
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
+if (IS_MAC && app.dock) app.dock.hide(); // menu-bar app, no Dock icon
 
 // ---------- settings (userData/settings.json) ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -56,10 +58,12 @@ function exePath() {
 const { execFileSync } = require('child_process');
 const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 function getAutostart() {
+  if (IS_MAC) return !!app.getLoginItemSettings().openAtLogin;
   if (process.platform !== 'win32') return !!settings.autostartDev;
   try { execFileSync('reg', ['query', RUN_KEY, '/v', 'Gahgaah'], { stdio: 'ignore', windowsHide: true }); return true; } catch (e) { return false; }
 }
 function setAutostart(on) {
+  if (IS_MAC) { try { app.setLoginItemSettings({ openAtLogin: !!on, openAsHidden: true }); } catch (e) { /* ignore */ } return getAutostart(); }
   if (process.platform !== 'win32') { settings.autostartDev = !!on; return !!on; }
   try {
     if (on) execFileSync('reg', ['add', RUN_KEY, '/v', 'Gahgaah', '/t', 'REG_SZ', '/d', '"' + exePath() + '" --hidden', '/f'], { stdio: 'ignore', windowsHide: true });
@@ -93,6 +97,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   win.setAlwaysOnTop(true, 'pop-up-menu');
+  if (IS_MAC) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.loadFile(path.join(__dirname, 'index.html'));
   applyOpacity();
   win.on('blur', () => { if (pinned) { pinned = false; hidePopup(); } });
@@ -243,7 +248,8 @@ const TRAY_TXT = {
   ar: ['عرض التقويم', 'التشغيل مع ويندوز', 'خروج', 'گهگاه — التقويم'],
   en: ['Show calendar', 'Start with Windows', 'Quit', 'Gahgaah — calendar'],
 };
-const trayTxt = () => TRAY_TXT[settings.lang] || TRAY_TXT.fa;
+const MAC_WORDS = [[/ویندوز/g, 'مک'], [/وینډوز/g, 'مک'], [/ويندوز/g, 'ماك'], [/Windows/g, 'macOS']];
+const trayTxt = () => { const a = TRAY_TXT[settings.lang] || TRAY_TXT.fa; return IS_MAC ? a.map((x) => MAC_WORDS.reduce((s, [re, w]) => s.replace(re, w), x)) : a; };
 ipcMain.on('lang', (_e, l) => { if (TRAY_TXT[l]) { settings.lang = l; updateTray(true); } });
 ipcMain.on('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.on('hide', () => hidePopup());
@@ -256,7 +262,8 @@ const faNum = (n) => String(n).replace(/\d/g, (c) => FA_DIGITS[c]);
 const FA_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 let trayDayKey = '';
 function trayIcon(jd) {
-  const img = nativeImage.createFromPath(path.join(__dirname, 'tray', `day-${jd}.ico`));
+  // Windows takes the multi-size .ico; macOS takes the PNG (+ @2x for Retina) sized for the menu bar.
+  const img = nativeImage.createFromPath(path.join(__dirname, 'tray', IS_MAC ? `day-${jd}.png` : `day-${jd}.ico`));
   return img.isEmpty() ? nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }) : img;
 }
 function updateTray(force) {

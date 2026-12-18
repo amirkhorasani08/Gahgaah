@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('rz', {
+  platform: process.platform,
   prayer: (q) => ipcRenderer.invoke('prayer', q),
   holidays: (q) => ipcRenderer.invoke('holidays', q),
   geocode: (q) => ipcRenderer.invoke('geocode', q),
