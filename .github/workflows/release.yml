@@ -23,7 +23,7 @@ jobs:
         run: |
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; }
-          & $nsis build\installer.nsi
+          & $nsis /INPUTCHARSET UTF8 build\installer.nsi
       - name: Upload to release
         shell: pwsh
         env:

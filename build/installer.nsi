@@ -1,9 +1,9 @@
-Unicode true
+﻿Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !define APPNAME "Gahgaah"
 !define APPFA "گهگاه"
-!define VERSION "1.3.1"
+!define VERSION "1.3.2"
 !define EXE "Gahgaah.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 Name "${APPFA} (${APPNAME})"
