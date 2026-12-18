@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="build/logo.png" width="320" alt="Gahgaah · گهگاه">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="build/logo-dark.png">
+  <img src="build/logo.png" width="320" alt="Gahgaah · گهگاه">
+</picture>
 
 # گهگاه · Gahgaah
 
