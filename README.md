@@ -7,11 +7,13 @@
 
 # گهگاه · Gahgaah
 
-**English:** Gahgaah is a calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
+**English:** Gahgaah is a calendar for Windows and macOS that pops up when you rest the mouse on the clock (the Windows taskbar clock or the Mac menu-bar clock), no click needed. The tray / menu-bar icon shows today's day number. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
 
-**العربية:** «گهگاه» تقويم لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
+**العربية:** «گهگاه» تقويم لنظامي ويندوز وماك يظهر بمجرد إبقاء مؤشر الفأرة على الساعة (ساعة شريط المهام في ويندوز أو ساعة شريط القوائم في ماك) دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
 
-[⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/Gahgaah/releases/latest)
+[⬇️ دانلود آخرین نسخه برای ویندوز و مک](https://github.com/amirkhorasani08/Gahgaah/releases/latest)
+
+🪟 Windows 10/11 · 🍎 macOS (Intel و Apple Silicon)
 
 </div>
 
@@ -19,7 +21,7 @@
 
 ## گهگاه چیست؟
 
-گهگاه یک تقویم جلالی سبک و زیبا برای ویندوز است. کافی است نشانگر ماوس را چند لحظه روی **ساعت گوشه پایین سمت راست صفحه** نگه دارید (بدون کلیک)؛ تقویم بالا می‌آید و وقتی ماوس را دور کنید خودش بسته می‌شود.
+گهگاه یک تقویم جلالی سبک و زیبا برای **ویندوز و مک** است. کافی است نشانگر ماوس را چند لحظه روی **ساعت** نگه دارید (در ویندوز ساعت گوشه پایین سمت راست، در مک ساعت نوار منوی بالای صفحه)، بدون کلیک؛ تقویم بالا می‌آید و وقتی ماوس را دور کنید خودش بسته می‌شود.
 
 <div align="center">
 <img src="screenshots/theme-violet.png" width="300" alt="گهگاه - تم بنفش">
@@ -38,7 +40,9 @@
 - 🔎 **جستجوی شهر** با نام فارسی یا انگلیسی، یا با وارد کردن عرض و طول جغرافیایی (مثلاً مختصات مسجد جمکران: `34.58, 50.91`)
 - 🎨 **۸ تم**: بنفش، ویندوز ۱۱، ویندوز ۱۱ روشن، سیاه و سفید، اقیانوس، غروب، جنگل، گلبهی
 - 🌫️ **اسلایدر شفافیت** برای کل تقویم
-- 🚀 **اجرا همراه با ویندوز** (قابل روشن و خاموش کردن از تنظیمات)
+- 🔢 **عدد روز شمسی روی آیکون** کنار ساعت ویندوز یا در نوار منوی مک؛ با نگه‌داشتن موس روی آن تاریخ کامل (`۲۷/آذر/۱۴۰۵`)
+- 🚀 **اجرا همراه با ویندوز یا مک** (قابل روشن و خاموش کردن از تنظیمات)
+- 🍎 **نسخه مک** برای مک‌های اینتل و Apple Silicon
 - 🔤 فونت **وزیرمتن**
 
 ## تم‌ها
@@ -67,6 +71,8 @@
 
 ## نصب
 
+### نصب روی ویندوز
+
 1. از صفحه [Releases](https://github.com/amirkhorasani08/Gahgaah/releases/latest) فایل `Gahgaah-Setup-x.y.z.exe` را دانلود کنید.
 2. اجرایش کنید. نصب بدون نیاز به دسترسی ادمین و در پوشه کاربر انجام می‌شود.
 3. اگر ویندوز پیغام **Windows protected your PC** (SmartScreen) داد، روی **More info** و بعد **Run anyway** بزنید؛ این پیغام به خاطر امضا نشدن فایل است.
@@ -81,7 +87,7 @@
 
 ## راهنمای استفاده
 
-- **باز کردن تقویم:** ماوس را روی ساعت ویندوز نگه دارید. مدت مکث قبل از باز شدن در تنظیمات قابل تغییر است.
+- **باز کردن تقویم:** ماوس را روی ساعت ویندوز (یا ساعت نوار منوی مک) نگه دارید. مدت مکث قبل از باز شدن در تنظیمات قابل تغییر است.
 - **بستن:** ماوس را از روی تقویم و ساعت دور کنید، یا کلید `Esc` را بزنید.
 - **ماه قبل و بعد:** دکمه‌های بالای تقویم، یا چرخاندن غلتک ماوس روی تقویم. کلیک روی نام ماه شما را به امروز برمی‌گرداند.
 - **مناسبت هر روز:** ماوس را روی آن روز نگه دارید یا رویش کلیک کنید. روزهایی که مناسبت دارند یک نقطه کوچک دارند.
@@ -103,6 +109,7 @@ cd Gahgaah
 npm install
 npm start                 # اجرا در حالت توسعه
 npx electron-builder --win dir --x64    # ساخت نسخه ویندوز در dist/win-unpacked
+npx electron-builder --mac dir --universal   # ساخت نسخه مک (روی macOS) در dist/mac-universal
 makensis build/installer.nsi            # ساخت فایل نصبی (NSIS)
 ```
 
