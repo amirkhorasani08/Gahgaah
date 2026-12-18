@@ -1,6 +1,6 @@
 // Gahgaah (گهگاه) — calendar that pops up when the mouse rests
 // on the Windows taskbar clock (no click needed).
-const { app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, shell, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -244,15 +244,36 @@ const TRAY_TXT = {
   en: ['Show calendar', 'Start with Windows', 'Quit', 'Gahgaah — calendar'],
 };
 const trayTxt = () => TRAY_TXT[settings.lang] || TRAY_TXT.fa;
-ipcMain.on('lang', (_e, l) => { if (TRAY_TXT[l]) { settings.lang = l; if (tray) tray.setToolTip(trayTxt()[3]); } });
+ipcMain.on('lang', (_e, l) => { if (TRAY_TXT[l]) { settings.lang = l; updateTray(true); } });
 ipcMain.on('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.on('hide', () => hidePopup());
 
 // ---------- tray ----------
+// The tray icon shows today's Jalali day number; hovering shows the full Jalali date (e.g. ۲۷/آذر/۱۴۰۵).
+const Jalali = require('./jalali.js');
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const faNum = (n) => String(n).replace(/\d/g, (c) => FA_DIGITS[c]);
+const FA_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+let trayDayKey = '';
+function trayIcon(jd) {
+  const img = nativeImage.createFromPath(path.join(__dirname, 'tray', `day-${jd}.ico`));
+  return img.isEmpty() ? nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }) : img;
+}
+function updateTray(force) {
+  if (!tray) return;
+  const j = Jalali.toJalali(new Date());
+  const key = `${j.jy}-${j.jm}-${j.jd}`;
+  if (!force && key === trayDayKey) return;
+  trayDayKey = key;
+  tray.setImage(trayIcon(j.jd));
+  tray.setToolTip(`${faNum(j.jd)}/${FA_MONTHS[j.jm - 1]}/${faNum(j.jy)}`);
+}
 function buildTray() {
-  const icon = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 });
-  tray = new Tray(icon);
-  tray.setToolTip(trayTxt()[3]);
+  const j = Jalali.toJalali(new Date());
+  tray = new Tray(trayIcon(j.jd));
+  updateTray(true);
+  setInterval(() => updateTray(false), 30 * 1000);
+  powerMonitor.on('resume', () => updateTray(true));
   const menu = () => Menu.buildFromTemplate([
     { label: trayTxt()[0], click: () => { showPopup(); pinned = true; win.focus(); } },
     { label: trayTxt()[1], type: 'checkbox', checked: getAutostart(), click: (it) => setAutostart(it.checked) },
