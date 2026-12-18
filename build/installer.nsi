@@ -3,7 +3,7 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !define APPNAME "Rooznama"
 !define APPFA "روزنما"
-!define VERSION "1.2.0"
+!define VERSION "1.2.1"
 !define EXE "Rooznama.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 Name "${APPFA} (${APPNAME})"
