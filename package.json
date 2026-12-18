@@ -1,7 +1,7 @@
 {
-  "name": "rooznama",
-  "version": "1.2.1",
-  "description": "Rooznama - Persian (Jalali) calendar popup on the Windows taskbar clock",
+  "name": "gahgaah",
+  "version": "1.3.0",
+  "description": "Gahgaah - Persian calendar popup on the Windows taskbar clock",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -17,10 +17,10 @@
     "electron-builder": "^25.1.8",
     "resedit": "^1.7.2"
   },
-  "productName": "Rooznama",
+  "productName": "Gahgaah",
   "build": {
     "appId": "com.amirkhorasani08.rooznama",
-    "productName": "Rooznama",
+    "productName": "Gahgaah",
     "copyright": "Amir Khorasani",
     "files": [
       "src/**/*",
@@ -45,11 +45,11 @@
       "runAfterFinish": true,
       "createDesktopShortcut": false,
       "createStartMenuShortcut": true,
-      "shortcutName": "Rooznama",
-      "artifactName": "Rooznama-Setup-${version}.${ext}"
+      "shortcutName": "Gahgaah",
+      "artifactName": "Gahgaah-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Rooznama-Portable-${version}.${ext}"
+      "artifactName": "Gahgaah-Portable-${version}.${ext}"
     },
     "compression": "maximum",
     "electronLanguages": [

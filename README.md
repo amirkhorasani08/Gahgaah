@@ -1,25 +1,27 @@
 <div align="center">
 
-<img src="build/icon.png" width="96" alt="Rooznama">
+<img src="build/logo.png" width="320" alt="Gahgaah · گهگاه">
 
-# روزنما · Rooznama
+# گهگاه · Gahgaah
 
-**English:** Rooznama is a calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
+> نام قبلی: روزنما (Rooznama)
 
-**العربية:** «روزنما» تقويم لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
+**English:** Gahgaah is a calendar for Windows that pops up when you rest the mouse on the taskbar clock, no click needed. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
 
-[⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/Rooznama/releases/latest)
+**العربية:** «گهگاه» تقويم لنظام ويندوز يظهر بمجرد إبقاء مؤشر الفأرة على ساعة شريط المهام دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
+
+[⬇️ دانلود آخرین نسخه](https://github.com/amirkhorasani08/Gahgaah/releases/latest)
 
 </div>
 
 ---
 
-## روزنما چیست؟
+## گهگاه چیست؟
 
-روزنما یک تقویم جلالی سبک و زیبا برای ویندوز است. کافی است نشانگر ماوس را چند لحظه روی **ساعت گوشه پایین سمت راست صفحه** نگه دارید (بدون کلیک)؛ تقویم بالا می‌آید و وقتی ماوس را دور کنید خودش بسته می‌شود.
+گهگاه یک تقویم جلالی سبک و زیبا برای ویندوز است. کافی است نشانگر ماوس را چند لحظه روی **ساعت گوشه پایین سمت راست صفحه** نگه دارید (بدون کلیک)؛ تقویم بالا می‌آید و وقتی ماوس را دور کنید خودش بسته می‌شود.
 
 <div align="center">
-<img src="screenshots/theme-violet.png" width="300" alt="روزنما - تم بنفش">
+<img src="screenshots/theme-violet.png" width="300" alt="گهگاه - تم بنفش">
 </div>
 
 ## امکانات
@@ -64,10 +66,10 @@
 
 ## نصب
 
-1. از صفحه [Releases](https://github.com/amirkhorasani08/Rooznama/releases/latest) فایل `Rooznama-Setup-x.y.z.exe` را دانلود کنید.
+1. از صفحه [Releases](https://github.com/amirkhorasani08/Gahgaah/releases/latest) فایل `Gahgaah-Setup-x.y.z.exe` را دانلود کنید.
 2. اجرایش کنید. نصب بدون نیاز به دسترسی ادمین و در پوشه کاربر انجام می‌شود.
 3. اگر ویندوز پیغام **Windows protected your PC** (SmartScreen) داد، روی **More info** و بعد **Run anyway** بزنید؛ این پیغام به خاطر امضا نشدن فایل است.
-4. بعد از نصب، روزنما اجرا می‌شود، آیکونش در کنار ساعت (System Tray) دیده می‌شود و از این به بعد همراه ویندوز بالا می‌آید.
+4. بعد از نصب، گهگاه اجرا می‌شود، آیکونش در کنار ساعت (System Tray) دیده می‌شود و از این به بعد همراه ویندوز بالا می‌آید.
 
 ## راهنمای استفاده
 
@@ -81,15 +83,15 @@
 
 ## حذف برنامه
 
-از **Settings ← Apps ← Installed apps** ویندوز، «روزنما (Rooznama)» را پیدا کنید و Uninstall بزنید.
+از **Settings ← Apps ← Installed apps** ویندوز، «گهگاه (Gahgaah)» را پیدا کنید و Uninstall بزنید.
 
 ## ساخت از سورس
 
 نیازمندی‌ها: Node.js 18 یا جدیدتر
 
 ```bash
-git clone https://github.com/amirkhorasani08/Rooznama.git
-cd rooznama
+git clone https://github.com/amirkhorasani08/Gahgaah.git
+cd Gahgaah
 npm install
 npm start                 # اجرا در حالت توسعه
 npx electron-builder --win dir --x64    # ساخت نسخه ویندوز در dist/win-unpacked

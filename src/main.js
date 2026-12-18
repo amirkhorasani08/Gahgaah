@@ -1,11 +1,11 @@
-// Rooznama (روزنما) — Jalali calendar that pops up when the mouse rests
+// Gahgaah (گهگاه, formerly Rooznama) — calendar that pops up when the mouse rests
 // on the Windows taskbar clock (no click needed).
 const { app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 const APP_ID = 'com.amirkhorasani08.rooznama';
-const UA = 'Rooznama/' + app.getVersion() + ' (+https://github.com/amirkhorasani08)';
+const UA = 'Gahgaah/' + app.getVersion() + ' (+https://github.com/amirkhorasani08)';
 const POLL_MS = 90;
 const HIDE_AFTER_MS = 450;
 
@@ -27,7 +27,18 @@ const DEFAULTS = {
   opacity: 100,
 };
 let settings = { ...DEFAULTS };
+// The app was called Rooznama up to v1.2.1: carry its settings over once.
+function migrateOldSettings() {
+  try {
+    if (fs.existsSync(settingsFile())) return;
+    const old = path.join(app.getPath('appData'), 'Rooznama', 'settings.json');
+    if (!fs.existsSync(old)) return;
+    fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
+    fs.copyFileSync(old, settingsFile());
+  } catch (e) { /* ignore */ }
+}
 function loadSettings() {
+  migrateOldSettings();
   try { settings = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch (e) { settings = { ...DEFAULTS }; }
 }
 function saveSettings() {
@@ -39,22 +50,24 @@ function exePath() {
   // Portable build extracts to %TEMP%; register the real file instead.
   return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
 }
-// Registry Run key HKCU\...\Run\Rooznama, managed directly with reg.exe
+// Registry Run key HKCU\...\Run\Gahgaah, managed directly with reg.exe
 // (Electron's login-item API did not report the state back reliably,
 // so the switch in settings snapped back).
 const { execFileSync } = require('child_process');
 const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 function getAutostart() {
   if (process.platform !== 'win32') return !!settings.autostartDev;
-  try { execFileSync('reg', ['query', RUN_KEY, '/v', 'Rooznama'], { stdio: 'ignore', windowsHide: true }); return true; } catch (e) { return false; }
+  try { execFileSync('reg', ['query', RUN_KEY, '/v', 'Gahgaah'], { stdio: 'ignore', windowsHide: true }); return true; } catch (e) { return false; }
 }
 function setAutostart(on) {
   if (process.platform !== 'win32') { settings.autostartDev = !!on; return !!on; }
   try {
-    if (on) execFileSync('reg', ['add', RUN_KEY, '/v', 'Rooznama', '/t', 'REG_SZ', '/d', '"' + exePath() + '" --hidden', '/f'], { stdio: 'ignore', windowsHide: true });
-    else execFileSync('reg', ['delete', RUN_KEY, '/v', 'Rooznama', '/f'], { stdio: 'ignore', windowsHide: true });
-    // remove the old Electron-named entry from v1.0.0
-    try { execFileSync('reg', ['delete', RUN_KEY, '/v', 'electron.app.Rooznama', '/f'], { stdio: 'ignore', windowsHide: true }); } catch (e) { /* none */ }
+    if (on) execFileSync('reg', ['add', RUN_KEY, '/v', 'Gahgaah', '/t', 'REG_SZ', '/d', '"' + exePath() + '" --hidden', '/f'], { stdio: 'ignore', windowsHide: true });
+    else execFileSync('reg', ['delete', RUN_KEY, '/v', 'Gahgaah', '/f'], { stdio: 'ignore', windowsHide: true });
+    // remove entries from the old name (Rooznama, up to v1.2.1)
+    for (const old of ['electron.app.Rooznama', 'Rooznama']) {
+      try { execFileSync('reg', ['delete', RUN_KEY, '/v', old, '/f'], { stdio: 'ignore', windowsHide: true }); } catch (e) { /* none */ }
+    }
   } catch (e) { /* ignore */ }
   return getAutostart();
 }
@@ -224,11 +237,11 @@ ipcMain.on('resize', (_e, h) => {
   if (visible && curDisplay) placeWindow(curDisplay, curZone); else win.setSize(WIN_W, winH);
 });
 const TRAY_TXT = {
-  fa: ['نمایش تقویم', 'اجرا همراه با ویندوز', 'خروج', 'روزنما — تقویم'],
-  prs: ['نمایش تقویم', 'اجرا همراه با ویندوز', 'خروج', 'روزنما — تقویم'],
-  ps: ['کلیز ښودل', 'له وینډوز سره پیلول', 'وتل', 'روزنما — کلیز'],
-  ar: ['عرض التقويم', 'التشغيل مع ويندوز', 'خروج', 'روزنما — التقويم'],
-  en: ['Show calendar', 'Start with Windows', 'Quit', 'Rooznama — calendar'],
+  fa: ['نمایش تقویم', 'اجرا همراه با ویندوز', 'خروج', 'گهگاه — تقویم'],
+  prs: ['نمایش تقویم', 'اجرا همراه با ویندوز', 'خروج', 'گهگاه — تقویم'],
+  ps: ['کلیز ښودل', 'له وینډوز سره پیلول', 'وتل', 'گهگاه — کلیز'],
+  ar: ['عرض التقويم', 'التشغيل مع ويندوز', 'خروج', 'گهگاه — التقويم'],
+  en: ['Show calendar', 'Start with Windows', 'Quit', 'Gahgaah — calendar'],
 };
 const trayTxt = () => TRAY_TXT[settings.lang] || TRAY_TXT.fa;
 ipcMain.on('lang', (_e, l) => { if (TRAY_TXT[l]) { settings.lang = l; if (tray) tray.setToolTip(trayTxt()[3]); } });

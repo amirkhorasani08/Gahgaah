@@ -15,8 +15,8 @@ exports.default = async function (ctx) {
   vi.setFileVersion(v[0], v[1], v[2], 0, 1033);
   vi.setProductVersion(v[0], v[1], v[2], 0, 1033);
   vi.setStringValues({ lang: 1033, codepage: 1200 }, {
-    FileDescription: 'Rooznama - Persian calendar', ProductName: 'Rooznama', CompanyName: 'Amir Khorasani',
-    LegalCopyright: 'Amir Khorasani', OriginalFilename: 'Rooznama.exe', InternalName: 'Rooznama',
+    FileDescription: 'Gahgaah - Persian calendar', ProductName: 'Gahgaah', CompanyName: 'Amir Khorasani',
+    LegalCopyright: 'Amir Khorasani', OriginalFilename: 'Gahgaah.exe', InternalName: 'Gahgaah',
   });
   vi.outputToResourceEntries(res.entries);
   res.outputResource(exeObj);

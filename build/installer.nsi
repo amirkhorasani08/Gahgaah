@@ -1,13 +1,13 @@
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
-!define APPNAME "Rooznama"
-!define APPFA "روزنما"
-!define VERSION "1.2.1"
-!define EXE "Rooznama.exe"
+!define APPNAME "Gahgaah"
+!define APPFA "گهگاه"
+!define VERSION "1.3.0"
+!define EXE "Gahgaah.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 Name "${APPFA} (${APPNAME})"
-OutFile "..\dist\Rooznama-Setup-${VERSION}.exe"
+OutFile "..\dist\Gahgaah-Setup-${VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 RequestExecutionLevel user
 Icon "icon.ico"
@@ -22,7 +22,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "اجرای روزنما"
+!define MUI_FINISHPAGE_RUN_TEXT "اجرای گهگاه"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -31,7 +31,14 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 Section "Install"
   nsExec::Exec 'taskkill /F /IM ${EXE}'
+  ; remove the old Rooznama install (renamed to Gahgaah in 1.3.0); settings are migrated by the app
+  nsExec::Exec 'taskkill /F /IM Rooznama.exe'
   Sleep 500
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Rooznama"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Rooznama"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Rooznama"
+  Delete "$SMPROGRAMS\Rooznama.lnk"
+  RMDir /r "$LOCALAPPDATA\Programs\Rooznama"
   SetOutPath "$INSTDIR"
   File /r "..\dist\win-unpacked\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"

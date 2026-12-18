@@ -53,7 +53,7 @@
   const S = {
     fa: {
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
-      brand: 'روزنما', cityTitle: 'شهر برای اوقات شرعی', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 35.26, 57.96)',
+      brand: 'گهگاه', cityTitle: 'شهر برای اوقات شرعی', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 35.26, 57.96)',
       prayerTitle: 'اوقات شرعی', method: 'روش محاسبه', showWhich: 'کدام اوقات نمایش داده شود:',
       calTitle: 'تقویم', mainCal: 'تقویم اصلی', look: 'ظاهر', opacity: 'شفافیت', autostart: 'اجرا همراه با ویندوز', delay: 'مکث قبل از باز شدن',
       about: 'درباره', version: 'نسخه', aboutText: 'تقویم شمسی، قمری، میلادی و افغانی با مناسبت‌ها و اوقات شرعی؛ با نگه‌داشتن ماوس روی ساعت ویندوز باز می‌شود.',
@@ -63,11 +63,11 @@
       cal_jalali: 'هجری شمسی', cal_hijri: 'هجری قمری', cal_gregorian: 'میلادی', cal_afghan: 'شمسی (ماه‌های افغانی)',
       m7: 'مؤسسه ژئوفیزیک دانشگاه تهران', m0: 'شیعه اثنی‌عشری (قم)', m4: 'ام‌القری (مکه)', m5: 'سازمان مساحت مصر', m1: 'دانشگاه علوم اسلامی کراچی',
       t_violet: 'بنفش', t_win11: 'ویندوز ۱۱', t_win11light: 'ویندوز ۱۱ روشن', t_mono: 'سیاه و سفید', t_ocean: 'اقیانوس', t_sunset: 'غروب', t_forest: 'جنگل', t_rose: 'گلبهی',
-      trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'روزنما — تقویم',
+      trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     prs: {
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
-      brand: 'روزنما', cityTitle: 'شهر برای اوقات نماز', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.52, 69.18)',
+      brand: 'گهگاه', cityTitle: 'شهر برای اوقات نماز', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.52, 69.18)',
       prayerTitle: 'اوقات نماز', method: 'روش محاسبه', showWhich: 'کدام اوقات نشان داده شود:',
       calTitle: 'تقویم', mainCal: 'تقویم اصلی', look: 'نمای ظاهری', opacity: 'شفافیت', autostart: 'اجرا همراه با ویندوز', delay: 'مکث پیش از باز شدن',
       about: 'درباره', version: 'نسخه', aboutText: 'تقویم شمسی، قمری، میلادی و افغانی با مناسبت‌ها و اوقات نماز؛ با نگه‌داشتن ماوس روی ساعت ویندوز باز می‌شود.',
@@ -77,11 +77,11 @@
       cal_jalali: 'هجری شمسی', cal_hijri: 'هجری قمری', cal_gregorian: 'میلادی', cal_afghan: 'شمسی (ماه‌های افغانی)',
       m7: 'مؤسسه ژئوفیزیک دانشگاه تهران', m0: 'شیعه اثنی‌عشری (قم)', m4: 'ام‌القری (مکه)', m5: 'سازمان مساحت مصر', m1: 'دانشگاه علوم اسلامی کراچی',
       t_violet: 'بنفش', t_win11: 'ویندوز ۱۱', t_win11light: 'ویندوز ۱۱ روشن', t_mono: 'سیاه و سفید', t_ocean: 'بحر', t_sunset: 'غروب', t_forest: 'جنگل', t_rose: 'گلابی',
-      trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'روزنما — تقویم',
+      trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     ps: {
       next: 'بله میاشت', prev: 'تېره میاشت', today: 'نن ته ستنېدل', settings: 'امستنې', back: 'شاته', lang: 'ژبه',
-      brand: 'روزنما', cityTitle: 'د لمانځه وختونو لپاره ښار', current: 'اوسنی:', search: 'لټون', ph: 'د ښار نوم یا مختصات (لکه 34.52, 69.18)',
+      brand: 'گهگاه', cityTitle: 'د لمانځه وختونو لپاره ښار', current: 'اوسنی:', search: 'لټون', ph: 'د ښار نوم یا مختصات (لکه 34.52, 69.18)',
       prayerTitle: 'د لمانځه وختونه', method: 'د محاسبې طریقه', showWhich: 'کوم وختونه وښودل شي:',
       calTitle: 'کلیز', mainCal: 'اصلي کلیز', look: 'بڼه', opacity: 'روڼتیا', autostart: 'له وینډوز سره پیلول', delay: 'د خلاصېدو مخکې ځنډ',
       about: 'په اړه', version: 'نسخه', aboutText: 'لمریز، سپوږمیز، میلادي او افغاني کلیز له مناسبتونو او د لمانځه وختونو سره؛ د وینډوز پر ساعت د موږک په ساتلو خلاصېږي.',
@@ -91,11 +91,11 @@
       cal_jalali: 'لمریز هجري', cal_hijri: 'سپوږمیز هجري', cal_gregorian: 'میلادي', cal_afghan: 'لمریز (افغاني میاشتې)',
       m7: 'د تهران پوهنتون د جیوفزیک انستیتیوت', m0: 'شیعه اثنی‌عشري (قم)', m4: 'ام‌القری (مکه)', m5: 'د مصر د مساحت اداره', m1: 'د کراچۍ د اسلامي علومو پوهنتون',
       t_violet: 'بنفش', t_win11: 'وینډوز ۱۱', t_win11light: 'وینډوز ۱۱ روښانه', t_mono: 'تور او سپین', t_ocean: 'سمندر', t_sunset: 'لمرلوېده', t_forest: 'ځنګل', t_rose: 'ګلابي',
-      trayShow: 'کلیز ښودل', trayQuit: 'وتل', tip: 'روزنما — کلیز',
+      trayShow: 'کلیز ښودل', trayQuit: 'وتل', tip: 'گهگاه — کلیز',
     },
     ar: {
       next: 'الشهر التالي', prev: 'الشهر السابق', today: 'العودة إلى اليوم', settings: 'الإعدادات', back: 'رجوع', lang: 'اللغة',
-      brand: 'روزنما', cityTitle: 'المدينة لأوقات الصلاة', current: 'الحالية:', search: 'بحث', ph: 'اسم المدينة أو الإحداثيات (مثل 21.42, 39.82)',
+      brand: 'گهگاه', cityTitle: 'المدينة لأوقات الصلاة', current: 'الحالية:', search: 'بحث', ph: 'اسم المدينة أو الإحداثيات (مثل 21.42, 39.82)',
       prayerTitle: 'أوقات الصلاة', method: 'طريقة الحساب', showWhich: 'الأوقات المعروضة:',
       calTitle: 'التقويم', mainCal: 'التقويم الأساسي', look: 'المظهر', opacity: 'الشفافية', autostart: 'التشغيل مع ويندوز', delay: 'التأخير قبل الظهور',
       about: 'حول', version: 'الإصدار', aboutText: 'تقويم هجري شمسي وقمري وميلادي وأفغاني مع المناسبات وأوقات الصلاة؛ يظهر بإبقاء الفأرة على ساعة ويندوز.',
@@ -105,11 +105,11 @@
       cal_jalali: 'هجري شمسي', cal_hijri: 'هجري قمري', cal_gregorian: 'ميلادي', cal_afghan: 'شمسي (الأشهر الأفغانية)',
       m7: 'معهد الجيوفيزياء بجامعة طهران', m0: 'الشيعة الإثنا عشرية (قم)', m4: 'أم القرى (مكة)', m5: 'الهيئة المصرية العامة للمساحة', m1: 'جامعة العلوم الإسلامية بكراتشي',
       t_violet: 'بنفسجي', t_win11: 'ويندوز 11', t_win11light: 'ويندوز 11 فاتح', t_mono: 'أبيض وأسود', t_ocean: 'المحيط', t_sunset: 'الغروب', t_forest: 'الغابة', t_rose: 'وردي',
-      trayShow: 'عرض التقويم', trayQuit: 'خروج', tip: 'روزنما — التقويم',
+      trayShow: 'عرض التقويم', trayQuit: 'خروج', tip: 'گهگاه — التقويم',
     },
     en: {
       next: 'Next month', prev: 'Previous month', today: 'Back to today', settings: 'Settings', back: 'Back', lang: 'Language',
-      brand: 'Rooznama', cityTitle: 'City for prayer times', current: 'Current:', search: 'Search', ph: 'City name or coordinates (e.g. 35.69, 51.39)',
+      brand: 'Gahgaah', cityTitle: 'City for prayer times', current: 'Current:', search: 'Search', ph: 'City name or coordinates (e.g. 35.69, 51.39)',
       prayerTitle: 'Prayer times', method: 'Calculation method', showWhich: 'Times to show:',
       calTitle: 'Calendar', mainCal: 'Main calendar', look: 'Appearance', opacity: 'Opacity', autostart: 'Start with Windows', delay: 'Delay before opening',
       about: 'About', version: 'Version', aboutText: 'Solar Hijri, lunar Hijri, Gregorian and Afghan calendar with occasions and prayer times; opens when you rest the mouse on the Windows clock.',
@@ -119,7 +119,7 @@
       cal_jalali: 'Solar Hijri (Persian)', cal_hijri: 'Lunar Hijri', cal_gregorian: 'Gregorian', cal_afghan: 'Solar Hijri (Afghan months)',
       m7: 'Institute of Geophysics, University of Tehran', m0: "Shia Ithna-Ashari (Qum)", m4: 'Umm al-Qura (Makkah)', m5: 'Egyptian General Authority of Survey', m1: 'University of Islamic Sciences, Karachi',
       t_violet: 'Violet', t_win11: 'Windows 11', t_win11light: 'Windows 11 Light', t_mono: 'Black & White', t_ocean: 'Ocean', t_sunset: 'Sunset', t_forest: 'Forest', t_rose: 'Rose',
-      trayShow: 'Show calendar', trayQuit: 'Quit', tip: 'Rooznama — calendar',
+      trayShow: 'Show calendar', trayQuit: 'Quit', tip: 'Gahgaah — calendar',
     },
   };
 

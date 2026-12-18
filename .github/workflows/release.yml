@@ -30,8 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          gh release upload "v$v" "dist/Rooznama-Setup-$v.exe" --clobber
+          gh release upload "v$v" "dist/Gahgaah-Setup-$v.exe" --clobber
       - uses: actions/upload-artifact@v4
         with:
-          name: Rooznama-Setup
-          path: dist/Rooznama-Setup-*.exe
+          name: Gahgaah-Setup
+          path: dist/Gahgaah-Setup-*.exe
