@@ -1,4 +1,4 @@
-// UI languages: fa (فارسی), prs (دری), ps (پښتو), ar (العربية), en (English).
+// UI languages: fa (فارسی), prs (دری), ps (پشتو), ar (العربية), en (English).
 (function (root) {
   const P = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
   const MONTHS = {
@@ -126,7 +126,7 @@
   const LANGS = [
     { id: 'fa', name: 'فارسی', dir: 'rtl' },
     { id: 'prs', name: 'دری', dir: 'rtl' },
-    { id: 'ps', name: 'پښتو', dir: 'rtl' },
+    { id: 'ps', name: 'پشتو', dir: 'rtl' },
     { id: 'ar', name: 'العربية', dir: 'rtl' },
     { id: 'en', name: 'English', dir: 'ltr' },
   ];
