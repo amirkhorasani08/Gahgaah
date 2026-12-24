@@ -303,7 +303,7 @@ async function checkForUpdate() {
   } catch (e) {
     updateState = { ...updateState, error: true, checkedAt: Date.now() };
   }
-  updateTray(true); // badge on/off + tooltip line
+  updateTray(true); // tooltip line
   if (win && !win.isDestroyed()) win.webContents.send('update:state', publicUpdate());
   return publicUpdate();
 }
@@ -438,25 +438,6 @@ function trayTooltip(date) {
   if (updateState.available) line += '\n' + I18N.tr(lang, 'updateAvailable') + ' (' + D(updateState.latest) + ')';
   return line;
 }
-// Day icon with a red badge dot in the top corner (new version).
-function badgedTrayIcon(jd) {
-  try {
-    const S = IS_MAC ? 36 : 32;
-    let img = nativeImage.createFromPath(path.join(__dirname, 'tray', `day-${jd}.png`));
-    if (img.isEmpty()) return trayIcon(jd);
-    img = img.resize({ width: S, height: S });
-    const bmp = Buffer.from(img.toBitmap()); // BGRA
-    const cx = S - (IS_MAC ? 8 : 7), cy = IS_MAC ? 8 : 7, r = IS_MAC ? 6.5 : 5.5;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const dist = Math.hypot(x - cx, y - cy);
-      if (dist > r + 1.6) continue;
-      const i = (y * S + x) * 4;
-      if (dist <= r) { bmp[i] = 70; bmp[i + 1] = 60; bmp[i + 2] = 255; bmp[i + 3] = 255; } // red
-      else { bmp[i] = 255; bmp[i + 1] = 255; bmp[i + 2] = 255; bmp[i + 3] = 255; } // white ring
-    }
-    return nativeImage.createFromBitmap(bmp, { width: S, height: S, scaleFactor: IS_MAC ? 2 : 1 });
-  } catch (e) { return trayIcon(jd); }
-}
 let trayDayKey = '';
 function trayIcon(jd) {
   // Windows takes the multi-size .ico; macOS takes the PNG (+ @2x for Retina) sized for the menu bar.
@@ -470,7 +451,7 @@ function updateTray(force) {
   const key = `${j.jy}-${j.jm}-${j.jd}|${settings.lang}|${settings.calendar}|${updateState.available ? updateState.latest : ''}`;
   if (!force && key === trayDayKey) return;
   trayDayKey = key;
-  tray.setImage(updateState.available ? badgedTrayIcon(j.jd) : trayIcon(j.jd));
+  tray.setImage(trayIcon(j.jd)); // no badge on the tray icon; the update mark lives in the popup window
   tray.setToolTip(trayTooltip(now));
 }
 function buildTray() {

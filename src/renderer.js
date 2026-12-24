@@ -349,6 +349,7 @@ function closeSettings() {
   rz.pin(false);
 }
 $('gear').addEventListener('click', openSettings);
+$('updMark').addEventListener('click', openSettings);
 $('back').addEventListener('click', closeSettings);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('setView').hidden) closeSettings(); else rz.hide(); } });
 
@@ -407,6 +408,12 @@ $('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSe
 function renderUpdate() {
   const badge = $('gearBadge');
   if (badge) badge.hidden = !(updateInfo && updateInfo.available);
+  const mark = $('updMark');
+  if (mark) {
+    const on = !!(updateInfo && updateInfo.available);
+    mark.hidden = !on;
+    mark.title = on ? t('updateAvailable') + ' (' + D(updateInfo.latest) + ') — ' + t('updateFromSettings') : '';
+  }
   const st = $('updateStatus');
   const btn = $('checkUpdate');
   if (!st || !btn) return;
