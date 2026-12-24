@@ -27,6 +27,7 @@ const DEFAULTS = {
   lang: 'fa',
   calendar: 'jalali',
   opacity: 100,
+  fullscreenGuard: 'players', // 'players' | 'all': don't pop up over fullscreen apps
 };
 let settings = { ...DEFAULTS };
 // Carry settings over once from the app's old name (up to v1.2.1).
@@ -155,7 +156,7 @@ function hidePopup() {
 }
 function togglePinned() { if (visible) hidePopup(); else { showPopup(); } }
 
-let dwellStart = 0, lastInside = 0;
+let dwellStart = 0, lastInside = 0, guardChecking = false;
 function poll() {
   if (!win) return;
   const p = screen.getCursorScreenPoint();
@@ -166,7 +167,23 @@ function poll() {
   if (!visible) {
     if (inZone) {
       if (!dwellStart) dwellStart = now;
-      if (now - dwellStart >= settings.hoverDelay) { showPopup(); lastInside = now; dwellStart = 0; }
+      // Prefetch the fullscreen check while dwelling, so the PowerShell
+      // query overlaps the hover delay instead of adding to it.
+      if (process.platform === 'win32' && now - dwellStart > 100 && Date.now() - guardCache.at > 1200) fullscreenBlocks();
+      if (now - dwellStart >= settings.hoverDelay) {
+        if (process.platform !== 'win32') { showPopup(); lastInside = now; dwellStart = 0; }
+        else if (!guardChecking) {
+          guardChecking = true;
+          fullscreenBlocks().then((blocked) => {
+            guardChecking = false;
+            if (visible) return;
+            if (blocked) { dwellStart = Date.now() - settings.hoverDelay + 700; return; } // re-check shortly
+            const p2 = screen.getCursorScreenPoint();
+            if (inside(p2, clockZone(screen.getDisplayNearestPoint(p2)))) { showPopup(); lastInside = Date.now(); dwellStart = 0; }
+            else dwellStart = 0;
+          }).catch(() => { guardChecking = false; });
+        }
+      }
     } else dwellStart = 0;
     return;
   }
@@ -221,16 +238,18 @@ ipcMain.handle('reverse', async (_e, { lat, lon }) => {
   } catch (e) { return ''; }
 });
 
-ipcMain.handle('settings:get', () => ({ ...settings, autostart: getAutostart(), version: app.getVersion() }));
+ipcMain.handle('settings:get', () => ({ ...settings, autostart: getAutostart(), version: app.getVersion(), update: publicUpdate() }));
 ipcMain.handle('settings:set', (_e, patch) => {
   if (patch && typeof patch === 'object') {
     if ('autostart' in patch) { setAutostart(patch.autostart); delete patch.autostart; }
     settings = { ...settings, ...patch };
     saveSettings();
     if ('opacity' in patch) applyOpacity();
+    if ('lang' in patch || 'calendar' in patch) updateTray(true);
   }
-  return { ...settings, autostart: getAutostart(), version: app.getVersion() };
+  return { ...settings, autostart: getAutostart(), version: app.getVersion(), update: publicUpdate() };
 });
+ipcMain.handle('update:check', async () => checkForUpdate());
 ipcMain.on('pin', (_e, on) => {
   pinned = !!on;
   if (pinned && win) { win.focus(); }
@@ -254,12 +273,190 @@ ipcMain.on('lang', (_e, l) => { if (TRAY_TXT[l]) { settings.lang = l; updateTray
 ipcMain.on('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.on('hide', () => hidePopup());
 
+
+// ---------- update check (GitHub releases) ----------
+const RELEASES_URL = 'https://github.com/amirkhorasani08/Gahgaah/releases';
+let updateState = { available: false, latest: null, url: RELEASES_URL, error: false, checkedAt: 0 };
+function publicUpdate() {
+  return { current: app.getVersion(), latest: updateState.latest, available: updateState.available, url: updateState.url, error: updateState.error };
+}
+function cmpVersion(a, b) {
+  const pa = String(a).split('.').map((x) => parseInt(x, 10) || 0);
+  const pb = String(b).split('.').map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+async function checkForUpdate() {
+  try {
+    const j = await getJSON('https://api.github.com/repos/amirkhorasani08/Gahgaah/releases/latest');
+    const latest = String((j && j.tag_name) || '').replace(/^v/i, '');
+    if (!latest) throw new Error('no tag');
+    updateState = {
+      available: cmpVersion(latest, app.getVersion()) > 0,
+      latest,
+      url: (j && j.html_url) || RELEASES_URL,
+      error: false,
+      checkedAt: Date.now(),
+    };
+  } catch (e) {
+    updateState = { ...updateState, error: true, checkedAt: Date.now() };
+  }
+  updateTray(true); // badge on/off + tooltip line
+  if (win && !win.isDestroyed()) win.webContents.send('update:state', publicUpdate());
+  return publicUpdate();
+}
+
+// ---------- fullscreen guard (Windows) ----------
+// When the foreground window covers its whole monitor, the calendar
+// must not pop up over it. Mode 'players': only media players block.
+// Mode 'all': every app blocks. Windows' own windows (File Explorer,
+// shell, Settings, …) are always exempt. Detection is a short
+// PowerShell/Win32 query, run only when the mouse dwells on the clock
+// corner, and cached briefly. On macOS/other platforms it never blocks.
+const { execFile } = require('child_process');
+const PLAYER_PROCS = new Set([
+  'vlc', 'mpc-hc', 'mpc-hc64', 'mpc-be', 'mpc-be64', 'mpc-qt', 'potplayer', 'potplayermini', 'potplayermini64',
+  'wmplayer', 'microsoft.media.player', 'mediaplayer', 'mpv', 'mpvnet', 'kmplayer', 'kmplayer64', 'gom', 'gomplayer',
+  'smplayer', 'bsplayer', 'kodi', 'plex', 'plexhtpc', 'jellyfinmediaplayer', 'celluloid', 'totem', 'dragonplayer',
+  'quicktimeplayer', 'divx player', 'powerdvd', 'windvd', 'splash', 'zoomplayer', 'mpc', 'mplayer', 'ffplay',
+]);
+const isPlayerProc = (p) => PLAYER_PROCS.has(p) || /^(mpc-|potplayer|kmplayer|gom)/.test(p);
+const EXEMPT_PROCS = new Set([
+  'explorer', 'dwm', 'searchhost', 'startmenuexperiencehost', 'shellexperiencehost', 'textinputhost',
+  'systemsettings', 'applicationframehost', 'lockapp', 'sihost', 'taskmgr', 'consent', 'credentialuibroker',
+  'smartscreen', 'widgets', 'widgetservice', 'securityhealthsystray', 'ctfmon', 'fontdrvhost', 'csrss', 'winlogon',
+]);
+const EXEMPT_CLASSES = new Set(['progman', 'workerw', 'shell_traywnd', 'shell_secondarytraywnd', 'notifyiconoverflowwindow']);
+const FG_PS = [
+  "$ErrorActionPreference='SilentlyContinue'",
+  'Add-Type @"',
+  'using System; using System.Runtime.InteropServices; using System.Text;',
+  'public class GG {',
+  ' [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
+  ' [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);',
+  ' [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr h, uint f);',
+  ' [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern bool GetMonitorInfo(IntPtr h, ref MONITORINFO m);',
+  ' [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);',
+  ' [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);',
+  ' [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }',
+  ' [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)] public struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }',
+  '}',
+  '"@',
+  '$h=[GG]::GetForegroundWindow(); if ($h -eq [IntPtr]::Zero) { exit }',
+  '$r=New-Object GG+RECT; [void][GG]::GetWindowRect($h,[ref]$r)',
+  '$mon=[GG]::MonitorFromWindow($h,2); $mi=New-Object GG+MONITORINFO; $mi.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($mi); [void][GG]::GetMonitorInfo($mon,[ref]$mi)',
+  '$procId=0; [void][GG]::GetWindowThreadProcessId($h,[ref]$procId)',
+  '$p=(Get-Process -Id $procId).ProcessName',
+  '$sb=New-Object System.Text.StringBuilder 256; [void][GG]::GetClassName($h,$sb,256)',
+  '"$p|$($sb.ToString())|$($r.Left)|$($r.Top)|$($r.Right)|$($r.Bottom)|$($mi.rcMonitor.Left)|$($mi.rcMonitor.Top)|$($mi.rcMonitor.Right)|$($mi.rcMonitor.Bottom)"',
+].join('\n');
+let guardCache = { at: 0, blocked: false };
+let guardPromise = null;
+function fullscreenBlocks() {
+  if (process.platform !== 'win32') return Promise.resolve(false);
+  if (Date.now() - guardCache.at < 1500) return Promise.resolve(guardCache.blocked);
+  if (guardPromise) return guardPromise;
+  guardPromise = new Promise((resolve) => {
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', FG_PS],
+      { windowsHide: true, timeout: 5000 }, (err, stdout) => {
+        guardPromise = null;
+        let blocked = false;
+        try {
+          const f = String(stdout || '').trim().split('|');
+          if (f.length === 10) {
+            const proc = f[0].trim().toLowerCase();
+            const cls = f[1].trim().toLowerCase();
+            const [l, t, r, b, ml, mt, mr, mb] = f.slice(2).map(Number);
+            const fullscreen = l <= ml + 2 && t <= mt + 2 && r >= mr - 2 && b >= mb - 2 && r > l && b > t;
+            const own = proc === 'gahgaah' || proc === 'electron' ||
+              proc === path.basename(exePath(), path.extname(exePath())).toLowerCase();
+            if (fullscreen && !own && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls)) {
+              blocked = settings.fullscreenGuard === 'all' ? true : isPlayerProc(proc);
+            }
+          }
+        } catch (e) { blocked = false; } // never break the calendar on detection failure
+        guardCache = { at: Date.now(), blocked };
+        resolve(blocked);
+      });
+  });
+  return guardPromise;
+}
+
+// ---------- keep the tray icon next to the clock (Windows) ----------
+// Windows 11 stores each tray icon under
+// HKCU\Control Panel\NotifyIconSettings\<id> with IsPromoted=1 meaning
+// "show next to the clock, not in the ^ overflow" — the same value the
+// Settings app flips. We set it for our executable. The entry only
+// exists after the icon has been shown once, hence the retries; if
+// Windows still keeps it in the overflow, the user can drag it out
+// once and Windows remembers.
+function ensureTrayPromoted() {
+  if (process.platform !== 'win32') return;
+  const ps = [
+    "$ErrorActionPreference='SilentlyContinue'",
+    'Get-ChildItem "HKCU:\\Control Panel\\NotifyIconSettings" | ForEach-Object {',
+    '  $p = Get-ItemProperty $_.PSPath',
+    "  if ($p.ExecutablePath -and ($p.ExecutablePath -eq $env:GAHGAAH_EXE -or $p.ExecutablePath -like '*Gahgaah*')) {",
+    '    New-ItemProperty -Path $_.PSPath -Name IsPromoted -Value 1 -PropertyType DWord -Force | Out-Null',
+    '  }',
+    '}',
+  ].join('\n');
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+    { windowsHide: true, timeout: 8000, env: { ...process.env, GAHGAAH_EXE: exePath() } }, () => { /* best effort */ });
+}
+
 // ---------- tray ----------
-// The tray icon shows today's Jalali day number; hovering shows the full Jalali date (e.g. ۲۷/آذر/۱۴۰۵).
+// The tray icon shows today's Jalali day number; hovering shows the
+// weekday and full date in the chosen language and calendar
+// (e.g. پنج‌شنبه ۱۲ آذر ۱۴۰۵), plus a line when a new version exists.
 const Jalali = require('./jalali.js');
-const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-const faNum = (n) => String(n).replace(/\d/g, (c) => FA_DIGITS[c]);
-const FA_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+const I18N = require('./i18n.js');
+function trayDateParts(date) {
+  const cal = settings.calendar || 'jalali';
+  if (cal === 'gregorian') return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() };
+  if (cal === 'hijri') {
+    const p = {};
+    new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(date).forEach((x) => { p[x.type] = x.value; });
+    return { y: parseInt(p.year, 10), m: parseInt(p.month, 10), d: parseInt(p.day, 10) };
+  }
+  const j = Jalali.toJalali(date); // jalali + afghan share the same math
+  return { y: j.jy, m: j.jm, d: j.jd };
+}
+function trayTooltip(date) {
+  const lang = I18N.WEEKDAYS[settings.lang] ? settings.lang : 'fa';
+  const cal = settings.calendar || 'jalali';
+  const p = trayDateParts(date);
+  const wd = I18N.WEEKDAYS[lang][date.getDay()];
+  const mn = I18N.monthName(cal, p.m, lang);
+  const D = (x) => I18N.digits(x, lang);
+  let line = (lang === 'en' && cal === 'gregorian')
+    ? `${wd}, ${mn} ${D(p.d)}, ${D(p.y)}`
+    : `${wd} ${D(p.d)} ${mn} ${D(p.y)}`;
+  if (updateState.available) line += '\n' + I18N.tr(lang, 'updateAvailable') + ' (' + D(updateState.latest) + ')';
+  return line;
+}
+// Day icon with a red badge dot in the top corner (new version).
+function badgedTrayIcon(jd) {
+  try {
+    const S = IS_MAC ? 36 : 32;
+    let img = nativeImage.createFromPath(path.join(__dirname, 'tray', `day-${jd}.png`));
+    if (img.isEmpty()) return trayIcon(jd);
+    img = img.resize({ width: S, height: S });
+    const bmp = Buffer.from(img.toBitmap()); // BGRA
+    const cx = S - (IS_MAC ? 8 : 7), cy = IS_MAC ? 8 : 7, r = IS_MAC ? 6.5 : 5.5;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dist = Math.hypot(x - cx, y - cy);
+      if (dist > r + 1.6) continue;
+      const i = (y * S + x) * 4;
+      if (dist <= r) { bmp[i] = 70; bmp[i + 1] = 60; bmp[i + 2] = 255; bmp[i + 3] = 255; } // red
+      else { bmp[i] = 255; bmp[i + 1] = 255; bmp[i + 2] = 255; bmp[i + 3] = 255; } // white ring
+    }
+    return nativeImage.createFromBitmap(bmp, { width: S, height: S, scaleFactor: IS_MAC ? 2 : 1 });
+  } catch (e) { return trayIcon(jd); }
+}
 let trayDayKey = '';
 function trayIcon(jd) {
   // Windows takes the multi-size .ico; macOS takes the PNG (+ @2x for Retina) sized for the menu bar.
@@ -268,12 +465,13 @@ function trayIcon(jd) {
 }
 function updateTray(force) {
   if (!tray) return;
-  const j = Jalali.toJalali(new Date());
-  const key = `${j.jy}-${j.jm}-${j.jd}`;
+  const now = new Date();
+  const j = Jalali.toJalali(now);
+  const key = `${j.jy}-${j.jm}-${j.jd}|${settings.lang}|${settings.calendar}|${updateState.available ? updateState.latest : ''}`;
   if (!force && key === trayDayKey) return;
   trayDayKey = key;
-  tray.setImage(trayIcon(j.jd));
-  tray.setToolTip(`${faNum(j.jd)}/${FA_MONTHS[j.jm - 1]}/${faNum(j.jy)}`);
+  tray.setImage(updateState.available ? badgedTrayIcon(j.jd) : trayIcon(j.jd));
+  tray.setToolTip(trayTooltip(now));
 }
 function buildTray() {
   const j = Jalali.toJalali(new Date());
@@ -282,6 +480,7 @@ function buildTray() {
   setInterval(() => updateTray(false), 30 * 1000);
   powerMonitor.on('resume', () => updateTray(true));
   const menu = () => Menu.buildFromTemplate([
+    ...(updateState.available ? [{ label: I18N.tr(settings.lang, 'updateAvailable') + ' (' + updateState.latest + ')', click: () => shell.openExternal(updateState.url) }, { type: 'separator' }] : []),
     { label: trayTxt()[0], click: () => { showPopup(); pinned = true; win.focus(); } },
     { label: trayTxt()[1], type: 'checkbox', checked: getAutostart(), click: (it) => setAutostart(it.checked) },
     { type: 'separator' },
@@ -303,6 +502,14 @@ app.whenReady().then(() => {
   }
   createWindow();
   buildTray();
+  // Check for a new version on every start (i.e. after each Windows
+  // sign-in, since the app autostarts); the tray badge appears only
+  // while a newer release exists and goes away once updated.
+  setTimeout(() => { checkForUpdate(); }, 4000);
+  // Ask Windows to keep the tray icon next to the clock (not in the
+  // ^ overflow). The registry entry appears after the icon is shown,
+  // so retry a few times.
+  [1500, 6000, 20000, 60000].forEach((ms) => setTimeout(ensureTrayPromoted, ms));
   setInterval(poll, POLL_MS);
   // Make sure the window repositions when displays change.
   screen.on('display-metrics-changed', () => { if (visible) showPopup(); });

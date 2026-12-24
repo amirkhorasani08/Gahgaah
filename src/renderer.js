@@ -12,6 +12,7 @@ let selDate = null;            // selected Date
 let holidays = {};             // "jy-jm" -> [{day, holiday, title}]
 let prayer = null;
 let prayerKey = '';
+let updateInfo = null; // {current, latest, available, url, error}
 
 const MAC_WORDS = [[/ویندوز/g, 'مک'], [/وینډوز/g, 'مک'], [/ويندوز/g, 'ماك'], [/Windows/g, 'macOS']];
 const forMac = (s) => (rz.platform === 'darwin' && typeof s === 'string' ? MAC_WORDS.reduce((a, [re, w]) => a.replace(re, w), s) : s);
@@ -326,6 +327,8 @@ function fillSettings() {
   $('method').value = String(settings.method);
   $('calSel').value = mainCal;
   $('langSel').value = lang;
+  $('fsGuard').value = settings.fullscreenGuard === 'all' ? 'all' : 'players';
+  renderUpdate();
   $('opacity').value = settings.opacity || 100;
   $('opacityVal').textContent = D(settings.opacity || 100) + '%';
   buildPrayerChecks();
@@ -398,6 +401,34 @@ $('method').addEventListener('change', async (e) => { settings = await rz.setSet
 $('opacity').addEventListener('input', (e) => { $('opacityVal').textContent = D(e.target.value) + '%'; rz.setSettings({ opacity: parseInt(e.target.value, 10) }).then((s2) => { settings = s2; }); });
 $('calSel').addEventListener('change', async (e) => { mainCal = e.target.value; settings = await rz.setSettings({ calendar: mainCal }); goToday(); });
 $('langSel').addEventListener('change', (e) => setLang(e.target.value));
+$('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSettings({ fullscreenGuard: e.target.value }); });
+
+// ---------- update check ----------
+function renderUpdate() {
+  const badge = $('gearBadge');
+  if (badge) badge.hidden = !(updateInfo && updateInfo.available);
+  const st = $('updateStatus');
+  const btn = $('checkUpdate');
+  if (!st || !btn) return;
+  btn.textContent = t('checkUpdate');
+  btn.disabled = false;
+  if (!updateInfo) { st.textContent = ''; return; }
+  if (updateInfo.available) {
+    st.textContent = '⬤ ' + t('updateAvailable') + ' (' + D(updateInfo.latest) + ')';
+    btn.textContent = t('getUpdate');
+  } else if (updateInfo.error) st.textContent = t('updateError');
+  else if (updateInfo.latest) st.textContent = '✓ ' + t('upToDate');
+  else st.textContent = '';
+}
+$('checkUpdate').addEventListener('click', async () => {
+  if (updateInfo && updateInfo.available && updateInfo.url) { rz.open(updateInfo.url); return; }
+  const btn = $('checkUpdate');
+  btn.disabled = true;
+  btn.textContent = t('checking');
+  try { updateInfo = await rz.checkUpdate(); } catch (e) { updateInfo = { ...(updateInfo || {}), error: true }; }
+  renderUpdate();
+});
+if (rz.onUpdate) rz.onUpdate((u) => { updateInfo = u; renderUpdate(); });
 document.querySelectorAll('.link').forEach((b) => b.addEventListener('click', () => rz.open(b.dataset.url)));
 
 // ---------- window show/hide + auto size ----------
@@ -411,9 +442,11 @@ new ResizeObserver(() => rz.resize(document.body.scrollHeight)).observe(document
 
 (async function init() {
   settings = await rz.getSettings();
+  updateInfo = settings.update || null;
   lang = I18N.LANGS.some((l) => l.id === settings.lang) ? settings.lang : 'fa';
   mainCal = CAL_IDS.includes(settings.calendar) ? settings.calendar : 'jalali';
   applyTheme(settings.theme);
   applyLang();
+  renderUpdate();
   tick();
 })();

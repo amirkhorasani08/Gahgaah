@@ -263,3 +263,11 @@ select option { background: var(--bg-solid); color: var(--text); }
 
 [dir="ltr"] .clock .sec { margin-left: 4px; }
 [lang="en"] .weekday { font-size: 26px; }
+
+/* ---------- v1.5: update badge/button ---------- */
+.gear { position: relative; }
+.gear-badge { position: absolute; top: 1px; inset-inline-end: 1px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; border: 1.5px solid #fff; pointer-events: none; }
+.update-row { display: flex; align-items: center; gap: 10px; }
+.update-btn { padding: 8px 14px; }
+.update-btn:disabled { opacity: .6; cursor: default; }
+#updateStatus { margin-top: 0; }

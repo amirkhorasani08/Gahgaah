@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('rz', {
   open: (url) => ipcRenderer.send('open', url),
   hide: () => ipcRenderer.send('hide'),
   setLang: (l) => ipcRenderer.send('lang', l),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  onUpdate: (fn) => ipcRenderer.on('update:state', (_e, u) => fn(u)),
   onShow: (fn) => ipcRenderer.on('popup:show', fn),
   onHide: (fn) => ipcRenderer.on('popup:hide', fn),
 });
