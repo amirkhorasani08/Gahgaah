@@ -152,9 +152,11 @@ function showPopup() {
   visible = true;
 }
 let lastHideAt = 0;
+let openedByClick = false;
 function hidePopup() {
   if (!win) return;
   if (visible) lastHideAt = Date.now();
+  openedByClick = false;
   win.hide();
   visible = false;
   pinned = false;
@@ -198,7 +200,7 @@ function poll() {
   const b = win.getBounds();
   const inWin = inside(p, { x: b.x, y: b.y, w: b.width, h: b.height });
   if (inZone || inWin) lastInside = now;
-  else if (clickMode) return; // stays open until the icon is clicked again
+  else if (clickMode || openedByClick) return; // stays open until the icon is clicked again
   else if (!pinned && now - lastInside > HIDE_AFTER_MS) hidePopup();
 }
 
@@ -575,12 +577,11 @@ function buildTray() {
   ]);
   // A click on the window's own blur would hide it a moment before the tray
   // click arrives and the click would reopen it; remember a very recent hide.
+  // In both modes the icon toggles: first click opens, second click closes
+  // (like the other taskbar icons). Opened by click, it stays until clicked again.
   tray.on('click', () => {
-    if (settings.openMode === 'click') {
-      if (visible || Date.now() - lastHideAt < 250) hidePopup(); else showPopup();
-      return;
-    }
-    if (visible) hidePopup(); else { showPopup(); pinned = true; win.focus(); }
+    if (visible || Date.now() - lastHideAt < 600) hidePopup();
+    else { showPopup(); openedByClick = true; }
   });
   tray.on('right-click', () => tray.popUpContextMenu(menu()));
 }
