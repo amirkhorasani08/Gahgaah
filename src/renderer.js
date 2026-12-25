@@ -367,6 +367,8 @@ function fillSettings() {
   $('calSel').value = mainCal;
   $('langSel').value = lang;
   $('fsGuard').checked = settings.fullscreenGuard !== false;
+  $('openMode').value = settings.openMode === 'click' ? 'click' : 'hover';
+  $('delayRow').hidden = settings.openMode === 'click';
   renderUpdate();
   $('opacity').value = settings.opacity || 100;
   $('opacityVal').textContent = D(settings.opacity || 100) + '%';
@@ -442,6 +444,7 @@ $('opacity').addEventListener('input', (e) => { $('opacityVal').textContent = D(
 $('calSel').addEventListener('change', async (e) => { mainCal = e.target.value; settings = await rz.setSettings({ calendar: mainCal }); goToday(); });
 $('langSel').addEventListener('change', (e) => setLang(e.target.value));
 $('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSettings({ fullscreenGuard: e.target.checked }); });
+$('openMode').addEventListener('change', async (e) => { settings = await rz.setSettings({ openMode: e.target.value }); $('delayRow').hidden = e.target.value === 'click'; });
 
 // ---------- update check ----------
 function renderUpdate() {

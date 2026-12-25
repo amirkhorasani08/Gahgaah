@@ -251,6 +251,8 @@ select option { background: var(--bg-solid); color: var(--text); }
 .foot { position: relative; }
 .foot-btns { display: flex; gap: 6px; }
 .lang-menu { position: absolute; bottom: 52px; inset-inline-start: 14px; background: var(--bg-solid); border: 1px solid var(--line); border-radius: 12px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 5; min-width: 130px; }
+.lang-menu { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 2px; min-width: 230px; }
+.lang-menu[hidden] { display: none; }
 .lang-menu button { display: block; width: 100%; text-align: start; border: 0; background: none; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
 .lang-menu button:hover, .lang-menu button.on { background: var(--hover); }
 .lang-menu button.on { color: var(--teal); font-weight: 700; }
@@ -262,7 +264,7 @@ select option { background: var(--bg-solid); color: var(--text); }
 [dir="ltr"] .res { text-align: left; }
 
 [dir="ltr"] .clock .sec { margin-left: 4px; }
-[lang="en"] .weekday { font-size: 26px; }
+[lang="en"] .weekday, [lang="es"] .weekday, [lang="sv"] .weekday, [lang="de"] .weekday, [lang="fr"] .weekday { font-size: 26px; }
 
 /* ---------- v1.5: update badge/button ---------- */
 .gear { position: relative; }

@@ -28,6 +28,7 @@ const DEFAULTS = {
   calendar: 'jalali',
   opacity: 100,
   fullscreenGuard: true, // don't pop up over fullscreen games/players
+  openMode: 'hover', // 'hover' = rest the mouse on the clock; 'click' = click the tray icon to open/close
 };
 let settings = { ...DEFAULTS };
 // Carry settings over once from the app's old name (up to v1.2.1).
@@ -150,8 +151,10 @@ function showPopup() {
   win.setAlwaysOnTop(true, 'pop-up-menu');
   visible = true;
 }
+let lastHideAt = 0;
 function hidePopup() {
   if (!win) return;
+  if (visible) lastHideAt = Date.now();
   win.hide();
   visible = false;
   pinned = false;
@@ -167,6 +170,8 @@ function poll() {
   const zone = clockZone(d);
   const now = Date.now();
   const inZone = inside(p, zone);
+  const clickMode = settings.openMode === 'click';
+  if (!visible && clickMode) { dwellStart = 0; return; } // opens only from the tray icon
   if (!visible) {
     if (inZone) {
       if (!dwellStart) dwellStart = now;
@@ -193,6 +198,7 @@ function poll() {
   const b = win.getBounds();
   const inWin = inside(p, { x: b.x, y: b.y, w: b.width, h: b.height });
   if (inZone || inWin) lastInside = now;
+  else if (clickMode) return; // stays open until the icon is clicked again
   else if (!pinned && now - lastInside > HIDE_AFTER_MS) hidePopup();
 }
 
@@ -280,6 +286,10 @@ const TRAY_TXT = {
   ps: ['کلیز ښودل', 'له وینډوز سره پیلول', 'وتل', 'گهگاه — کلیز'],
   ar: ['عرض التقويم', 'التشغيل مع ويندوز', 'خروج', 'گهگاه — التقويم'],
   en: ['Show calendar', 'Start with Windows', 'Quit', 'Gahgaah — calendar'],
+  es: ['Mostrar calendario', 'Iniciar con Windows', 'Salir', 'Gahgaah — calendario'],
+  sv: ['Visa kalender', 'Starta med Windows', 'Avsluta', 'Gahgaah — kalender'],
+  de: ['Kalender anzeigen', 'Mit Windows starten', 'Beenden', 'Gahgaah — Kalender'],
+  fr: ['Afficher le calendrier', 'Lancer avec Windows', 'Quitter', 'Gahgaah — calendrier'],
 };
 const MAC_WORDS = [[/ویندوز/g, 'مک'], [/وینډوز/g, 'مک'], [/ويندوز/g, 'ماك'], [/Windows/g, 'macOS']];
 const trayTxt = () => { const a = TRAY_TXT[settings.lang] || TRAY_TXT.fa; return IS_MAC ? a.map((x) => MAC_WORDS.reduce((s, [re, w]) => s.replace(re, w), x)) : a; };
@@ -510,6 +520,7 @@ function trayTooltip(date) {
   const D = (x) => I18N.digits(x, lang);
   let line = (lang === 'en' && cal === 'gregorian')
     ? `${wd}, ${mn} ${D(p.d)}, ${D(p.y)}`
+    : I18N.LATIN.includes(lang) ? `${wd}, ${D(p.d)} ${mn} ${D(p.y)}`
     : `${wd} ${D(p.d)} ${mn} ${D(p.y)}`;
   if (updateState.available) line += '\n' + I18N.tr(lang, 'updateAvailable') + ' (' + D(updateState.latest) + ')';
   return line;
@@ -562,7 +573,15 @@ function buildTray() {
     { type: 'separator' },
     { label: trayTxt()[2], click: () => { app.isQuitting = true; app.quit(); } },
   ]);
-  tray.on('click', () => { if (visible) hidePopup(); else { showPopup(); pinned = true; win.focus(); } });
+  // A click on the window's own blur would hide it a moment before the tray
+  // click arrives and the click would reopen it; remember a very recent hide.
+  tray.on('click', () => {
+    if (settings.openMode === 'click') {
+      if (visible || Date.now() - lastHideAt < 250) hidePopup(); else showPopup();
+      return;
+    }
+    if (visible) hidePopup(); else { showPopup(); pinned = true; win.focus(); }
+  });
   tray.on('right-click', () => tray.popUpContextMenu(menu()));
 }
 

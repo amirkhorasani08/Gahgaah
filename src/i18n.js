@@ -1,4 +1,5 @@
-// UI languages: fa (فارسی), prs (دری), ps (پشتو), ar (العربية), en (English).
+// UI languages: fa (فارسی), prs (دری), ps (پشتو), ar (العربية), en (English),
+// es (Español), sv (Svenska), de (Deutsch), fr (Français).
 (function (root) {
   const P = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
   const MONTHS = {
@@ -24,12 +25,17 @@
       ps: ['جنوري', 'فبروري', 'مارچ', 'اپرېل', 'مۍ', 'جون', 'جولای', 'اګست', 'سپتمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
       ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
       en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+      sv: ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'],
+      de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+      fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
     },
   };
+  const LATIN = ['en', 'es', 'sv', 'de', 'fr'];
   // Dari/Pashto fall back to the Persian list where they share names.
   const monthName = (cal, m, lang) => {
     const t = MONTHS[cal];
-    const list = t[lang] || (lang === 'prs' || lang === 'ps' ? t.fa : null) || t.fa;
+    const list = t[lang] || (lang === 'prs' || lang === 'ps' ? t.fa : null) || (LATIN.includes(lang) ? t.en : null) || t.fa;
     return list[m - 1];
   };
 
@@ -40,6 +46,10 @@
     ps: ['اتوار', 'ګل', 'نهه', 'شورو', 'زیارت', 'جمعه', 'خالي'],
     ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
     en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+    sv: ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'],
+    de: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+    fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
   };
   // grid header, Saturday first
   const WD_SHORT = {
@@ -48,10 +58,15 @@
     ps: ['خ', 'ا', 'ګ', 'ن', 'ش', 'ز', 'ج'],
     ar: ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'],
     en: ['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr'],
+    es: ['sá', 'do', 'lu', 'ma', 'mi', 'ju', 'vi'],
+    sv: ['lö', 'sö', 'må', 'ti', 'on', 'to', 'fr'],
+    de: ['Sa', 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr'],
+    fr: ['sa', 'di', 'lu', 'ma', 'me', 'je', 've'],
   };
 
   const S = {
     fa: {
+      openMode: 'باز شدن تقویم', openHover: 'با نگه‌داشتن ماوس روی ساعت', openClick: 'با کلیک روی آیکون گهگاه (کلیک دوباره: بستن)',
       sunset: 'غروب آفتاب', midnight: 'نیمه‌شب شرعی', m100: 'مطابق time.ir (ساعت رسمی ایران)', timesFor: 'اوقات {d}',
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
       brand: 'گهگاه', cityTitle: 'شهر برای اوقات شرعی', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.58, 50.91)',
@@ -69,6 +84,7 @@
       trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     prs: {
+      openMode: 'باز شدن تقویم', openHover: 'با نگه‌داشتن ماوس روی ساعت', openClick: 'با کلیک روی آیکون گهگاه (کلیک دوباره: بستن)',
       sunset: 'غروب آفتاب', midnight: 'نیمه‌شب شرعی', m100: 'مطابق time.ir (ساعت رسمی ایران)', timesFor: 'اوقات {d}',
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
       brand: 'گهگاه', cityTitle: 'شهر برای اوقات نماز', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.52, 69.18)',
@@ -86,6 +102,7 @@
       trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     ps: {
+      openMode: 'د کلیز پرانیستل', openHover: 'پر ساعت د موږک په ساتلو', openClick: 'د گهگاه پر آیکون په کلیک (بیا کلیک: بندول)',
       sunset: 'لمرلوېده', midnight: 'شرعي نیمه شپه', m100: 'د time.ir سره سم (د ایران رسمي وخت)', timesFor: 'د {d} وختونه',
       next: 'بله میاشت', prev: 'تېره میاشت', today: 'نن ته ستنېدل', settings: 'امستنې', back: 'شاته', lang: 'ژبه',
       brand: 'گهگاه', cityTitle: 'د لمانځه وختونو لپاره ښار', current: 'اوسنی:', search: 'لټون', ph: 'د ښار نوم یا مختصات (لکه 34.52, 69.18)',
@@ -103,6 +120,7 @@
       trayShow: 'کلیز ښودل', trayQuit: 'وتل', tip: 'گهگاه — کلیز',
     },
     ar: {
+      openMode: 'فتح التقويم', openHover: 'بإبقاء الفأرة على الساعة', openClick: 'بالنقر على أيقونة گهگاه (نقرة أخرى: إغلاق)',
       sunset: 'الغروب', midnight: 'منتصف الليل الشرعي', m100: 'وفق time.ir (التوقيت الرسمي لإيران)', timesFor: 'أوقات {d}',
       next: 'الشهر التالي', prev: 'الشهر السابق', today: 'العودة إلى اليوم', settings: 'الإعدادات', back: 'رجوع', lang: 'اللغة',
       brand: 'گهگاه', cityTitle: 'المدينة لأوقات الصلاة', current: 'الحالية:', search: 'بحث', ph: 'اسم المدينة أو الإحداثيات (مثل 21.42, 39.82)',
@@ -120,6 +138,7 @@
       trayShow: 'عرض التقويم', trayQuit: 'خروج', tip: 'گهگاه — التقويم',
     },
     en: {
+      openMode: 'Open the calendar', openHover: 'By resting the mouse on the clock', openClick: 'By clicking the Gahgaah icon (click again to close)',
       sunset: 'Sunset', midnight: 'Islamic midnight', m100: 'Same as time.ir (Iran official time)', timesFor: 'Times for {d}',
       next: 'Next month', prev: 'Previous month', today: 'Back to today', settings: 'Settings', back: 'Back', lang: 'Language',
       brand: 'Gahgaah', cityTitle: 'City for prayer times', current: 'Current:', search: 'Search', ph: 'City name or coordinates (e.g. 35.69, 51.39)',
@@ -136,6 +155,78 @@
       fsTitle: 'Hide the calendar while a game or player is running fullscreen?', trayHint: 'The Gahgaah icon sits next to the taskbar clock; if it is in the hidden overflow (^), drag it next to the clock.',
       trayShow: 'Show calendar', trayQuit: 'Quit', tip: 'Gahgaah — calendar',
     },
+    es: {
+      openMode: 'Abrir el calendario', openHover: 'Dejando el ratón sobre el reloj', openClick: 'Con clic en el icono de Gahgaah (otro clic lo cierra)',
+      sunset: 'Puesta de sol', midnight: 'Medianoche islámica', m100: 'Igual que time.ir (hora oficial de Irán)', timesFor: 'Horarios del {d}',
+      next: 'Mes siguiente', prev: 'Mes anterior', today: 'Volver a hoy', settings: 'Ajustes', back: 'Atrás', lang: 'Idioma',
+      brand: 'Gahgaah', cityTitle: 'Ciudad para los horarios de oración', current: 'Actual:', search: 'Buscar', ph: 'Nombre de ciudad o coordenadas (p. ej. 40.42, -3.70)',
+      prayerTitle: 'Horarios de oración', method: 'Método de cálculo', showWhich: 'Horarios a mostrar:',
+      calTitle: 'Calendario', mainCal: 'Calendario principal', look: 'Apariencia', opacity: 'Opacidad', autostart: 'Iniciar con Windows', delay: 'Retraso antes de abrir',
+      about: 'Acerca de', version: 'Versión', aboutText: 'Calendario solar hégira, hégira lunar, gregoriano y afgano con festividades y horarios de oración; se abre al dejar el ratón sobre el reloj de Windows.',
+      x: 'X (Twitter)', searching: 'Buscando…', locating: 'Buscando el nombre del lugar…', notFound: 'No se encontró nada', badCoords: 'Coordenadas no válidas',
+      offline: 'Sin conexión a internet', saved: '✓ Guardado:', until: '{p} en {t}', hm: '{h} h {m} min', m: '{m} min',
+      fajr: 'Fajr', sunrise: 'Amanecer', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
+      cal_jalali: 'Hégira solar (persa)', cal_hijri: 'Hégira lunar', cal_gregorian: 'Gregoriano', cal_afghan: 'Hégira solar (meses afganos)',
+      m7: 'Instituto de Geofísica, Universidad de Teherán', m0: 'Chií duodecimano (Qom)', m4: 'Umm al-Qura (La Meca)', m5: 'Autoridad General de Topografía de Egipto', m1: 'Universidad de Ciencias Islámicas, Karachi',
+      t_violet: 'Violeta', t_win11: 'Windows 11', t_win11light: 'Windows 11 claro', t_mono: 'Blanco y negro', t_ocean: 'Océano', t_sunset: 'Atardecer', t_forest: 'Bosque', t_rose: 'Rosa',
+      checkUpdate: 'Buscar nueva versión', checking: 'Comprobando…', updateAvailable: 'Hay una nueva versión', upToDate: 'Tienes la última versión', updateError: 'No se pudo comprobar', getUpdate: 'Obtener la nueva versión',
+      fsTitle: 'No mostrar el calendario mientras un juego o reproductor está en pantalla completa', trayHint: 'El icono de Gahgaah está junto al reloj; si está en el área oculta (^), arrástralo junto al reloj.',
+      trayShow: 'Mostrar calendario', trayQuit: 'Salir', tip: 'Gahgaah — calendario',
+    },
+    sv: {
+      openMode: 'Öppna kalendern', openHover: 'Genom att vila musen på klockan', openClick: 'Genom att klicka på Gahgaah-ikonen (klicka igen för att stänga)',
+      sunset: 'Solnedgång', midnight: 'Islamisk midnatt', m100: 'Som time.ir (Irans officiella tid)', timesFor: 'Tider för {d}',
+      next: 'Nästa månad', prev: 'Föregående månad', today: 'Tillbaka till idag', settings: 'Inställningar', back: 'Tillbaka', lang: 'Språk',
+      brand: 'Gahgaah', cityTitle: 'Stad för bönetider', current: 'Nuvarande:', search: 'Sök', ph: 'Stadsnamn eller koordinater (t.ex. 59.33, 18.07)',
+      prayerTitle: 'Bönetider', method: 'Beräkningsmetod', showWhich: 'Tider att visa:',
+      calTitle: 'Kalender', mainCal: 'Huvudkalender', look: 'Utseende', opacity: 'Opacitet', autostart: 'Starta med Windows', delay: 'Fördröjning innan öppning',
+      about: 'Om', version: 'Version', aboutText: 'Persisk solkalender, islamisk månkalender, gregoriansk och afghansk kalender med högtider och bönetider; öppnas när musen vilar på Windows-klockan.',
+      x: 'X (Twitter)', searching: 'Söker…', locating: 'Hämtar platsens namn…', notFound: 'Inget hittades', badCoords: 'Ogiltiga koordinater',
+      offline: 'Ingen internetanslutning', saved: '✓ Sparat:', until: '{p} om {t}', hm: '{h} tim {m} min', m: '{m} min',
+      fajr: 'Fajr', sunrise: 'Soluppgång', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
+      cal_jalali: 'Persisk solkalender', cal_hijri: 'Islamisk månkalender', cal_gregorian: 'Gregoriansk', cal_afghan: 'Solkalender (afghanska månader)',
+      m7: 'Geofysiska institutet, Teherans universitet', m0: 'Shia (tolvshia, Qom)', m4: 'Umm al-Qura (Mecka)', m5: 'Egyptens lantmäteriverk', m1: 'Universitetet för islamiska vetenskaper, Karachi',
+      t_violet: 'Violett', t_win11: 'Windows 11', t_win11light: 'Windows 11 ljus', t_mono: 'Svartvit', t_ocean: 'Hav', t_sunset: 'Solnedgång', t_forest: 'Skog', t_rose: 'Rosa',
+      checkUpdate: 'Sök efter ny version', checking: 'Kontrollerar…', updateAvailable: 'En ny version finns', upToDate: 'Du har senaste versionen', updateError: 'Kunde inte söka efter uppdateringar', getUpdate: 'Hämta nya versionen',
+      fsTitle: 'Visa inte kalendern när ett spel eller en spelare körs i helskärm', trayHint: 'Gahgaah-ikonen sitter bredvid klockan; om den ligger bland dolda ikoner (^), dra den bredvid klockan.',
+      trayShow: 'Visa kalender', trayQuit: 'Avsluta', tip: 'Gahgaah — kalender',
+    },
+    de: {
+      openMode: 'Kalender öffnen', openHover: 'Maus auf der Uhr ruhen lassen', openClick: 'Klick auf das Gahgaah-Symbol (erneuter Klick schließt)',
+      sunset: 'Sonnenuntergang', midnight: 'Islamische Mitternacht', m100: 'Wie time.ir (offizielle Zeit Irans)', timesFor: 'Zeiten für {d}',
+      next: 'Nächster Monat', prev: 'Vorheriger Monat', today: 'Zurück zu heute', settings: 'Einstellungen', back: 'Zurück', lang: 'Sprache',
+      brand: 'Gahgaah', cityTitle: 'Stadt für Gebetszeiten', current: 'Aktuell:', search: 'Suchen', ph: 'Stadtname oder Koordinaten (z. B. 52.52, 13.40)',
+      prayerTitle: 'Gebetszeiten', method: 'Berechnungsmethode', showWhich: 'Anzuzeigende Zeiten:',
+      calTitle: 'Kalender', mainCal: 'Hauptkalender', look: 'Aussehen', opacity: 'Deckkraft', autostart: 'Mit Windows starten', delay: 'Verzögerung vor dem Öffnen',
+      about: 'Über', version: 'Version', aboutText: 'Persischer Sonnenkalender, islamischer Mondkalender, gregorianischer und afghanischer Kalender mit Feiertagen und Gebetszeiten; öffnet sich, wenn die Maus auf der Windows-Uhr ruht.',
+      x: 'X (Twitter)', searching: 'Suche…', locating: 'Ortsname wird gesucht…', notFound: 'Nichts gefunden', badCoords: 'Ungültige Koordinaten',
+      offline: 'Keine Internetverbindung', saved: '✓ Gespeichert:', until: '{p} in {t}', hm: '{h} Std. {m} Min.', m: '{m} Min.',
+      fajr: 'Fadschr', sunrise: 'Sonnenaufgang', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Ischa',
+      cal_jalali: 'Persischer Sonnenkalender', cal_hijri: 'Islamischer Mondkalender', cal_gregorian: 'Gregorianisch', cal_afghan: 'Sonnenkalender (afghanische Monate)',
+      m7: 'Institut für Geophysik, Universität Teheran', m0: 'Zwölfer-Schia (Ghom)', m4: 'Umm al-Qura (Mekka)', m5: 'Ägyptische Vermessungsbehörde', m1: 'Universität für Islamische Wissenschaften, Karatschi',
+      t_violet: 'Violett', t_win11: 'Windows 11', t_win11light: 'Windows 11 hell', t_mono: 'Schwarzweiß', t_ocean: 'Ozean', t_sunset: 'Abendrot', t_forest: 'Wald', t_rose: 'Rosé',
+      checkUpdate: 'Nach neuer Version suchen', checking: 'Wird geprüft…', updateAvailable: 'Eine neue Version ist verfügbar', upToDate: 'Sie sind auf dem neuesten Stand', updateError: 'Prüfung nicht möglich', getUpdate: 'Neue Version holen',
+      fsTitle: 'Kalender nicht anzeigen, während ein Spiel oder Player im Vollbild läuft', trayHint: 'Das Gahgaah-Symbol sitzt neben der Uhr; liegt es im ausgeblendeten Bereich (^), ziehen Sie es neben die Uhr.',
+      trayShow: 'Kalender anzeigen', trayQuit: 'Beenden', tip: 'Gahgaah — Kalender',
+    },
+    fr: {
+      openMode: 'Ouverture du calendrier', openHover: 'En laissant la souris sur l’horloge', openClick: 'En cliquant sur l’icône Gahgaah (un autre clic le ferme)',
+      sunset: 'Coucher du soleil', midnight: 'Minuit islamique', m100: 'Comme time.ir (heure officielle de l’Iran)', timesFor: 'Horaires du {d}',
+      next: 'Mois suivant', prev: 'Mois précédent', today: 'Revenir à aujourd’hui', settings: 'Paramètres', back: 'Retour', lang: 'Langue',
+      brand: 'Gahgaah', cityTitle: 'Ville pour les horaires de prière', current: 'Actuelle :', search: 'Rechercher', ph: 'Nom de ville ou coordonnées (ex. 48.86, 2.35)',
+      prayerTitle: 'Horaires de prière', method: 'Méthode de calcul', showWhich: 'Horaires à afficher :',
+      calTitle: 'Calendrier', mainCal: 'Calendrier principal', look: 'Apparence', opacity: 'Opacité', autostart: 'Lancer avec Windows', delay: 'Délai avant ouverture',
+      about: 'À propos', version: 'Version', aboutText: 'Calendrier hégirien solaire, hégirien lunaire, grégorien et afghan avec fêtes et horaires de prière ; s’ouvre quand la souris reste sur l’horloge de Windows.',
+      x: 'X (Twitter)', searching: 'Recherche…', locating: 'Recherche du nom du lieu…', notFound: 'Aucun résultat', badCoords: 'Coordonnées invalides',
+      offline: 'Pas de connexion internet', saved: '✓ Enregistré :', until: '{p} dans {t}', hm: '{h} h {m} min', m: '{m} min',
+      fajr: 'Fajr', sunrise: 'Lever du soleil', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
+      cal_jalali: 'Hégirien solaire (persan)', cal_hijri: 'Hégirien lunaire', cal_gregorian: 'Grégorien', cal_afghan: 'Hégirien solaire (mois afghans)',
+      m7: 'Institut de géophysique, Université de Téhéran', m0: 'Chiite duodécimain (Qom)', m4: 'Umm al-Qura (La Mecque)', m5: 'Autorité générale égyptienne du cadastre', m1: 'Université des sciences islamiques, Karachi',
+      t_violet: 'Violet', t_win11: 'Windows 11', t_win11light: 'Windows 11 clair', t_mono: 'Noir et blanc', t_ocean: 'Océan', t_sunset: 'Crépuscule', t_forest: 'Forêt', t_rose: 'Rose',
+      checkUpdate: 'Rechercher une nouvelle version', checking: 'Vérification…', updateAvailable: 'Une nouvelle version est disponible', upToDate: 'Vous êtes à jour', updateError: 'Vérification impossible', getUpdate: 'Obtenir la nouvelle version',
+      fsTitle: 'Ne pas afficher le calendrier pendant un jeu ou une vidéo en plein écran', trayHint: 'L’icône Gahgaah se trouve près de l’horloge ; si elle est dans la zone masquée (^), faites-la glisser près de l’horloge.',
+      trayShow: 'Afficher le calendrier', trayQuit: 'Quitter', tip: 'Gahgaah — calendrier',
+    },
   };
 
   const LANGS = [
@@ -144,14 +235,18 @@
     { id: 'ps', name: 'پشتو', dir: 'rtl' },
     { id: 'ar', name: 'العربية', dir: 'rtl' },
     { id: 'en', name: 'English', dir: 'ltr' },
+    { id: 'es', name: 'Español', dir: 'ltr' },
+    { id: 'sv', name: 'Svenska', dir: 'ltr' },
+    { id: 'de', name: 'Deutsch', dir: 'ltr' },
+    { id: 'fr', name: 'Français', dir: 'ltr' },
   ];
   const DIGITS = { fa: '۰۱۲۳۴۵۶۷۸۹', prs: '۰۱۲۳۴۵۶۷۸۹', ps: '۰۱۲۳۴۵۶۷۸۹', ar: '٠١٢٣٤٥٦٧٨٩' };
   const digits = (s, lang) => { const d = DIGITS[lang]; return d ? String(s).replace(/\d/g, (x) => d[x]) : String(s); };
   const tr = (lang, key, vars) => {
-    let s = (S[lang] && S[lang][key]) || S.fa[key] || key;
+    let s = (S[lang] && S[lang][key]) || (LATIN.includes(lang) && S.en[key]) || S.fa[key] || key;
     if (vars) Object.keys(vars).forEach((k) => { s = s.replace('{' + k + '}', vars[k]); });
     return s;
   };
-  const api = { MONTHS, monthName, WEEKDAYS, WD_SHORT, S, LANGS, digits, tr };
+  const api = { LATIN, MONTHS, monthName, WEEKDAYS, WD_SHORT, S, LANGS, digits, tr };
   if (typeof module !== 'undefined') module.exports = api; else root.I18N = api;
 })(this);

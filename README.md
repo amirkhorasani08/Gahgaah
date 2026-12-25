@@ -7,7 +7,7 @@
 
 # گهگاه · Gahgaah
 
-**English:** Gahgaah is a calendar for Windows and macOS that pops up when you rest the mouse on the clock (the Windows taskbar clock or the Mac menu-bar clock), no click needed. The tray / menu-bar icon shows today's day number. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic and English.
+**English:** Gahgaah is a calendar for Windows and macOS that pops up when you rest the mouse on the clock (the Windows taskbar clock or the Mac menu-bar clock), no click needed. The tray / menu-bar icon shows today's day number. Choose Solar Hijri (Persian/Jalali), Lunar Hijri, Gregorian or Afghan (Hamal, Sawr…) as the main calendar and see the others underneath, with holidays and occasions, a live clock with seconds, and prayer times for any city. Interface in Persian, Dari, Pashto, Arabic, English, Spanish, Swedish, German and French. You can also set it to open with a click on the tray icon instead of hovering.
 
 **العربية:** «گهگاه» تقويم لنظامي ويندوز وماك يظهر بمجرد إبقاء مؤشر الفأرة على الساعة (ساعة شريط المهام في ويندوز أو ساعة شريط القوائم في ماك) دون نقر. يمكنك اختيار التقويم الهجري الشمسي أو الهجري القمري أو الميلادي أو الأفغاني (الحمل، الثور…) تقويماً أساسياً مع عرض التواريخ الأخرى أسفله، إلى جانب المناسبات والعطل والساعة بالثواني وأوقات الصلاة لأي مدينة. الواجهة متوفرة بالفارسية والدرية والبشتو والعربية والإنجليزية.
 
@@ -31,7 +31,8 @@
 
 - 📅 **چهار تقویم**: هجری شمسی، هجری قمری، میلادی و شمسی با نام ماه‌های افغانی (حمل، ثور، جوزا…). هر کدام را به عنوان تقویم اصلی انتخاب کنید، تاریخ بقیه به صورت کوچک زیر تقویم نمایش داده می‌شود
 - 🗓️ **تقویم ماهانه** با شروع هفته از شنبه، جمعه‌ها و تعطیلات رسمی به رنگ قرمز و امروز به شکل دایره
-- 🌐 **پنج زبان**: فارسی، دری، پشتو، العربية و English، با دکمه تغییر زبان کنار چرخ‌دنده
+- 🌐 **نُه زبان**: فارسی، دری، پشتو، العربية، English، Español، Svenska، Deutsch و Français، با دکمه تغییر زبان کنار چرخ‌دنده (منوی دوستونه)
+- 🖱️ **باز شدن با هاور یا کلیک**: در تنظیمات انتخاب کنید تقویم با نگه‌داشتن ماوس روی ساعت باز شود یا با کلیک روی آیکون گهگاه (کلیک دوباره، بستن)
 - 🎉 **مناسبت‌ها و تعطیلات**: تعطیلات رسمی (از جمله مناسبت‌های قمری) از [persian-calendar.ir](https://persian-calendar.ir/) و مناسبت‌های ثابت شمسی (یلدا، روز دانشجو، بزرگداشت حافظ و…) داخل خود برنامه؛ با نگه داشتن ماوس روی هر روز، مناسبت آن روز نمایش داده می‌شود
 - 🕒 **ساعت با ثانیه‌شمار** و تاریخ به شکل `۲۷/آذر/۱۴۰۵` به همراه تاریخ میلادی
 - 🕌 **اوقات شرعی** هر شهر، با شمارش معکوس تا اذان بعدی
