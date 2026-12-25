@@ -327,7 +327,7 @@ function fillSettings() {
   $('method').value = String(settings.method);
   $('calSel').value = mainCal;
   $('langSel').value = lang;
-  $('fsGuard').value = settings.fullscreenGuard === 'all' ? 'all' : 'players';
+  $('fsGuard').checked = settings.fullscreenGuard !== false;
   renderUpdate();
   $('opacity').value = settings.opacity || 100;
   $('opacityVal').textContent = D(settings.opacity || 100) + '%';
@@ -349,7 +349,6 @@ function closeSettings() {
   rz.pin(false);
 }
 $('gear').addEventListener('click', openSettings);
-$('updMark').addEventListener('click', openSettings);
 $('back').addEventListener('click', closeSettings);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('setView').hidden) closeSettings(); else rz.hide(); } });
 
@@ -402,18 +401,12 @@ $('method').addEventListener('change', async (e) => { settings = await rz.setSet
 $('opacity').addEventListener('input', (e) => { $('opacityVal').textContent = D(e.target.value) + '%'; rz.setSettings({ opacity: parseInt(e.target.value, 10) }).then((s2) => { settings = s2; }); });
 $('calSel').addEventListener('change', async (e) => { mainCal = e.target.value; settings = await rz.setSettings({ calendar: mainCal }); goToday(); });
 $('langSel').addEventListener('change', (e) => setLang(e.target.value));
-$('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSettings({ fullscreenGuard: e.target.value }); });
+$('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSettings({ fullscreenGuard: e.target.checked }); });
 
 // ---------- update check ----------
 function renderUpdate() {
   const badge = $('gearBadge');
   if (badge) badge.hidden = !(updateInfo && updateInfo.available);
-  const mark = $('updMark');
-  if (mark) {
-    const on = !!(updateInfo && updateInfo.available);
-    mark.hidden = !on;
-    mark.title = on ? t('updateAvailable') + ' (' + D(updateInfo.latest) + ') — ' + t('updateFromSettings') : '';
-  }
   const st = $('updateStatus');
   const btn = $('checkUpdate');
   if (!st || !btn) return;

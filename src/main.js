@@ -27,7 +27,7 @@ const DEFAULTS = {
   lang: 'fa',
   calendar: 'jalali',
   opacity: 100,
-  fullscreenGuard: 'players', // 'players' | 'all': don't pop up over fullscreen apps
+  fullscreenGuard: true, // don't pop up over fullscreen games/players
 };
 let settings = { ...DEFAULTS };
 // Carry settings over once from the app's old name (up to v1.2.1).
@@ -303,7 +303,7 @@ async function checkForUpdate() {
   } catch (e) {
     updateState = { ...updateState, error: true, checkedAt: Date.now() };
   }
-  updateTray(true); // tooltip line
+  updateTray(true); // badge on/off + tooltip line
   if (win && !win.isDestroyed()) win.webContents.send('update:state', publicUpdate());
   return publicUpdate();
 }
@@ -340,6 +340,7 @@ const FG_PS = [
   ' [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern bool GetMonitorInfo(IntPtr h, ref MONITORINFO m);',
   ' [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);',
   ' [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);',
+  ' [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);',
   ' [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }',
   ' [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)] public struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }',
   '}',
@@ -350,7 +351,8 @@ const FG_PS = [
   '$procId=0; [void][GG]::GetWindowThreadProcessId($h,[ref]$procId)',
   '$p=(Get-Process -Id $procId).ProcessName',
   '$sb=New-Object System.Text.StringBuilder 256; [void][GG]::GetClassName($h,$sb,256)',
-  '"$p|$($sb.ToString())|$($r.Left)|$($r.Top)|$($r.Right)|$($r.Bottom)|$($mi.rcMonitor.Left)|$($mi.rcMonitor.Top)|$($mi.rcMonitor.Right)|$($mi.rcMonitor.Bottom)"',
+  '$quns=5; [void][GG]::SHQueryUserNotificationState([ref]$quns)',
+  '"$p|$($sb.ToString())|$($r.Left)|$($r.Top)|$($r.Right)|$($r.Bottom)|$($mi.rcMonitor.Left)|$($mi.rcMonitor.Top)|$($mi.rcMonitor.Right)|$($mi.rcMonitor.Bottom)|$quns"',
 ].join('\n');
 let guardCache = { at: 0, blocked: false };
 let guardPromise = null;
@@ -365,15 +367,21 @@ function fullscreenBlocks() {
         let blocked = false;
         try {
           const f = String(stdout || '').trim().split('|');
-          if (f.length === 10) {
+          if (f.length >= 10) {
             const proc = f[0].trim().toLowerCase();
             const cls = f[1].trim().toLowerCase();
             const [l, t, r, b, ml, mt, mr, mb] = f.slice(2).map(Number);
             const fullscreen = l <= ml + 2 && t <= mt + 2 && r >= mr - 2 && b >= mb - 2 && r > l && b > t;
             const own = proc === 'gahgaah' || proc === 'electron' ||
               proc === path.basename(exePath(), path.extname(exePath())).toLowerCase();
-            if (fullscreen && !own && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls)) {
-              blocked = settings.fullscreenGuard === 'all' ? true : isPlayerProc(proc);
+            // QUNS: 3 = Direct3D fullscreen (games), 4 = presentation mode.
+            // Windows itself reports these, so games/players are caught
+            // even when their window rect does not match the monitor.
+            const quns = Number(f[10] || 5);
+            if (settings.fullscreenGuard !== false && !own &&
+                (quns === 3 || quns === 4 ||
+                 (fullscreen && isPlayerProc(proc) && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls)))) {
+              blocked = true;
             }
           }
         } catch (e) { blocked = false; } // never break the calendar on detection failure
@@ -438,6 +446,25 @@ function trayTooltip(date) {
   if (updateState.available) line += '\n' + I18N.tr(lang, 'updateAvailable') + ' (' + D(updateState.latest) + ')';
   return line;
 }
+// Day icon with a red badge dot in the top corner (new version).
+function badgedTrayIcon(jd) {
+  try {
+    const S = IS_MAC ? 36 : 32;
+    let img = nativeImage.createFromPath(path.join(__dirname, 'tray', `day-${jd}.png`));
+    if (img.isEmpty()) return trayIcon(jd);
+    img = img.resize({ width: S, height: S });
+    const bmp = Buffer.from(img.toBitmap()); // BGRA
+    const cx = S - (IS_MAC ? 8 : 7), cy = IS_MAC ? 8 : 7, r = IS_MAC ? 6.5 : 5.5;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dist = Math.hypot(x - cx, y - cy);
+      if (dist > r + 1.6) continue;
+      const i = (y * S + x) * 4;
+      if (dist <= r) { bmp[i] = 70; bmp[i + 1] = 60; bmp[i + 2] = 255; bmp[i + 3] = 255; } // red
+      else { bmp[i] = 255; bmp[i + 1] = 255; bmp[i + 2] = 255; bmp[i + 3] = 255; } // white ring
+    }
+    return nativeImage.createFromBitmap(bmp, { width: S, height: S, scaleFactor: IS_MAC ? 2 : 1 });
+  } catch (e) { return trayIcon(jd); }
+}
 let trayDayKey = '';
 function trayIcon(jd) {
   // Windows takes the multi-size .ico; macOS takes the PNG (+ @2x for Retina) sized for the menu bar.
@@ -451,12 +478,12 @@ function updateTray(force) {
   const key = `${j.jy}-${j.jm}-${j.jd}|${settings.lang}|${settings.calendar}|${updateState.available ? updateState.latest : ''}`;
   if (!force && key === trayDayKey) return;
   trayDayKey = key;
-  tray.setImage(trayIcon(j.jd)); // no badge on the tray icon; the update mark lives in the popup window
+  tray.setImage(updateState.available ? badgedTrayIcon(j.jd) : trayIcon(j.jd));
   tray.setToolTip(trayTooltip(now));
 }
 function buildTray() {
   const j = Jalali.toJalali(new Date());
-  tray = new Tray(trayIcon(j.jd));
+  tray = new Tray(trayIcon(j.jd), '8f2c1d4e-6b3a-4c9d-9e1f-2a5b7c8d0e11');
   updateTray(true);
   setInterval(() => updateTray(false), 30 * 1000);
   powerMonitor.on('resume', () => updateTray(true));
@@ -490,7 +517,7 @@ app.whenReady().then(() => {
   // Ask Windows to keep the tray icon next to the clock (not in the
   // ^ overflow). The registry entry appears after the icon is shown,
   // so retry a few times.
-  [1500, 6000, 20000, 60000].forEach((ms) => setTimeout(ensureTrayPromoted, ms));
+  [500, 1500, 4000, 10000, 30000, 90000].forEach((ms) => setTimeout(ensureTrayPromoted, ms));
   setInterval(poll, POLL_MS);
   // Make sure the window repositions when displays change.
   screen.on('display-metrics-changed', () => { if (visible) showPopup(); });

@@ -11,7 +11,6 @@
   <!-- main view -->
   <section id="mainView">
     <header class="hero">
-      <button id="updMark" class="upd-mark" hidden><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 4l-7 7h4.5v8h5v-8H19z"/></svg></button>
       <div class="hero-top">
         <div>
           <div id="weekday" class="weekday">—</div>
@@ -119,13 +118,10 @@
         <span data-i18n="delay">مکث قبل از باز شدن</span>
         <input id="delay" type="range" min="150" max="1200" step="50"><span id="delayVal" class="muted"></span>
       </label>
-      <label class="sel-row" style="margin-top:8px"><span data-i18n="fsTitle">باز شدن روی برنامه تمام‌صفحه</span>
-        <select id="fsGuard">
-          <option value="players" data-i18n="fsPlayers"></option>
-          <option value="all" data-i18n="fsAll"></option>
-        </select>
+      <label class="check-row" style="margin-top:8px">
+        <input id="fsGuard" type="checkbox">
+        <span data-i18n="fsTitle">هنگام اجرای تمام‌صفحهٔ بازی یا پخش‌کنندهٔ ویدیو، تقویم نمایش داده نشود</span>
       </label>
-      <div class="muted small" data-i18n="fsHint"></div>
       <div class="muted small" data-i18n="trayHint"></div>
     </div>
 
