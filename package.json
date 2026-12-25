@@ -1,6 +1,6 @@
 {
   "name": "gahgaah",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Gahgaah - Persian calendar popup on the Windows taskbar clock and the macOS menu bar",
   "main": "src/main.js",
   "scripts": {
