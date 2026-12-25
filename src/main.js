@@ -323,9 +323,11 @@ const PLAYER_PROCS = new Set([
   'quicktimeplayer', 'divx player', 'powerdvd', 'windvd', 'splash', 'zoomplayer', 'mpc', 'mplayer', 'ffplay',
 ]);
 const isPlayerProc = (p) => PLAYER_PROCS.has(p) || /^(mpc-|potplayer|kmplayer|gom)/.test(p);
+// Note: applicationframehost is NOT exempt — the new Windows Media
+// Player runs inside it, so exempting it let the calendar pop over it.
 const EXEMPT_PROCS = new Set([
   'explorer', 'dwm', 'searchhost', 'startmenuexperiencehost', 'shellexperiencehost', 'textinputhost',
-  'systemsettings', 'applicationframehost', 'lockapp', 'sihost', 'taskmgr', 'consent', 'credentialuibroker',
+  'systemsettings', 'lockapp', 'sihost', 'taskmgr', 'consent', 'credentialuibroker',
   'smartscreen', 'widgets', 'widgetservice', 'securityhealthsystray', 'ctfmon', 'fontdrvhost', 'csrss', 'winlogon',
 ]);
 const EXEMPT_CLASSES = new Set(['progman', 'workerw', 'shell_traywnd', 'shell_secondarytraywnd', 'notifyiconoverflowwindow']);
@@ -378,9 +380,13 @@ function fullscreenBlocks() {
             // Windows itself reports these, so games/players are caught
             // even when their window rect does not match the monitor.
             const quns = Number(f[10] || 5);
+            // Any window covering the whole monitor (player, browser
+            // video, game, unknown player) blocks; a merely maximised
+            // app only covers the work area, so it does not. Windows'
+            // own shell/Explorer windows stay exempt.
             if (settings.fullscreenGuard !== false && !own &&
-                (quns === 3 || quns === 4 ||
-                 (fullscreen && isPlayerProc(proc) && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls)))) {
+                (quns === 2 || quns === 3 || quns === 4 ||
+                 (fullscreen && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls)))) {
               blocked = true;
             }
           }
