@@ -22,3 +22,19 @@ exports.default = async function (ctx) {
   res.outputResource(exeObj);
   fs.writeFileSync(exe, Buffer.from(exeObj.generate()));
 };
+
+// Linux: start through a small wrapper with --no-sandbox so the tar.gz and
+// AppImage run on every distro (no setuid chrome-sandbox / user namespaces needed).
+const _win = exports.default;
+exports.default = async function (ctx) {
+  if (ctx.electronPlatformName === 'linux') {
+    const bin = path.join(ctx.appOutDir, 'gahgaah');
+    if (fs.existsSync(bin)) {
+      fs.renameSync(bin, bin + '.bin');
+      fs.writeFileSync(bin, '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/gahgaah.bin" --no-sandbox "$@"\n');
+      fs.chmodSync(bin, 0o755);
+    }
+    return;
+  }
+  return _win(ctx);
+};

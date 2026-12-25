@@ -68,6 +68,24 @@
       "extendInfo": {
         "LSUIElement": true
       }
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "executableName": "gahgaah",
+      "synopsis": "Persian calendar",
+      "description": "Gahgaah - Persian, Hijri, Gregorian and Afghan calendar with prayer times",
+      "target": [
+        "tar.gz",
+        "AppImage"
+      ],
+      "artifactName": "${productName}-linux-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Gahgaah",
+          "StartupWMClass": "Gahgaah"
+        }
+      }
     }
   }
 }

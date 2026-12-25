@@ -66,7 +66,8 @@
 
   const S = {
     fa: {
-      openMode: 'باز شدن تقویم', openHover: 'با نگه‌داشتن ماوس روی ساعت', openClick: 'با کلیک روی آیکون گهگاه (کلیک دوباره: بستن)',
+      clickNote: 'با کلیک روی آیکون گهگاه کنار ساعت، تقویم همیشه باز می‌شود و با کلیک دوباره بسته می‌شود.',
+      openMode: 'باز شدن تقویم', openHover: 'تقویم با رفتن ماوس روی ساعت باز شود', openClick: 'با کلیک روی آیکون گهگاه (کلیک دوباره: بستن)',
       sunset: 'غروب آفتاب', midnight: 'نیمه‌شب شرعی', m100: 'مطابق time.ir (ساعت رسمی ایران)', timesFor: 'اوقات {d}',
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
       brand: 'گهگاه', cityTitle: 'شهر برای اوقات شرعی', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.58, 50.91)',
@@ -84,7 +85,8 @@
       trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     prs: {
-      openMode: 'باز شدن تقویم', openHover: 'با نگه‌داشتن ماوس روی ساعت', openClick: 'با کلیک روی آیکون گهگاه (کلیک دوباره: بستن)',
+      clickNote: 'با کلیک روی آیکون گهگاه کنار ساعت، تقویم همیشه باز می‌شود و با کلیک دوباره بسته می‌شود.',
+      openMode: 'باز شدن تقویم', openHover: 'تقویم با رفتن ماوس روی ساعت باز شود', openClick: 'با کلیک روی آیکون گهگاه (کلیک دوباره: بستن)',
       sunset: 'غروب آفتاب', midnight: 'نیمه‌شب شرعی', m100: 'مطابق time.ir (ساعت رسمی ایران)', timesFor: 'اوقات {d}',
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
       brand: 'گهگاه', cityTitle: 'شهر برای اوقات نماز', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.52, 69.18)',
@@ -102,7 +104,8 @@
       trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     ps: {
-      openMode: 'د کلیز پرانیستل', openHover: 'پر ساعت د موږک په ساتلو', openClick: 'د گهگاه پر آیکون په کلیک (بیا کلیک: بندول)',
+      clickNote: 'د ساعت تر څنګ د گهگاه پر آیکون په کلیک کلیز تل پرانیستل کېږي او په بل کلیک بندېږي.',
+      openMode: 'د کلیز پرانیستل', openHover: 'پر ساعت د موږک په ساتلو د کلیز پرانیستل', openClick: 'د گهگاه پر آیکون په کلیک (بیا کلیک: بندول)',
       sunset: 'لمرلوېده', midnight: 'شرعي نیمه شپه', m100: 'د time.ir سره سم (د ایران رسمي وخت)', timesFor: 'د {d} وختونه',
       next: 'بله میاشت', prev: 'تېره میاشت', today: 'نن ته ستنېدل', settings: 'امستنې', back: 'شاته', lang: 'ژبه',
       brand: 'گهگاه', cityTitle: 'د لمانځه وختونو لپاره ښار', current: 'اوسنی:', search: 'لټون', ph: 'د ښار نوم یا مختصات (لکه 34.52, 69.18)',
@@ -120,7 +123,8 @@
       trayShow: 'کلیز ښودل', trayQuit: 'وتل', tip: 'گهگاه — کلیز',
     },
     ar: {
-      openMode: 'فتح التقويم', openHover: 'بإبقاء الفأرة على الساعة', openClick: 'بالنقر على أيقونة گهگاه (نقرة أخرى: إغلاق)',
+      clickNote: 'بالنقر على أيقونة گهگاه بجانب الساعة يُفتح التقويم دائماً، وبنقرة أخرى يُغلق.',
+      openMode: 'فتح التقويم', openHover: 'فتح التقويم بإبقاء الفأرة على الساعة', openClick: 'بالنقر على أيقونة گهگاه (نقرة أخرى: إغلاق)',
       sunset: 'الغروب', midnight: 'منتصف الليل الشرعي', m100: 'وفق time.ir (التوقيت الرسمي لإيران)', timesFor: 'أوقات {d}',
       next: 'الشهر التالي', prev: 'الشهر السابق', today: 'العودة إلى اليوم', settings: 'الإعدادات', back: 'رجوع', lang: 'اللغة',
       brand: 'گهگاه', cityTitle: 'المدينة لأوقات الصلاة', current: 'الحالية:', search: 'بحث', ph: 'اسم المدينة أو الإحداثيات (مثل 21.42, 39.82)',
@@ -138,7 +142,8 @@
       trayShow: 'عرض التقويم', trayQuit: 'خروج', tip: 'گهگاه — التقويم',
     },
     en: {
-      openMode: 'Open the calendar', openHover: 'By resting the mouse on the clock', openClick: 'By clicking the Gahgaah icon (click again to close)',
+      clickNote: 'Clicking the Gahgaah icon next to the clock always opens the calendar; click again to close it.',
+      openMode: 'Open the calendar', openHover: 'Open when the mouse rests on the clock', openClick: 'By clicking the Gahgaah icon (click again to close)',
       sunset: 'Sunset', midnight: 'Islamic midnight', m100: 'Same as time.ir (Iran official time)', timesFor: 'Times for {d}',
       next: 'Next month', prev: 'Previous month', today: 'Back to today', settings: 'Settings', back: 'Back', lang: 'Language',
       brand: 'Gahgaah', cityTitle: 'City for prayer times', current: 'Current:', search: 'Search', ph: 'City name or coordinates (e.g. 35.69, 51.39)',
@@ -156,7 +161,8 @@
       trayShow: 'Show calendar', trayQuit: 'Quit', tip: 'Gahgaah — calendar',
     },
     es: {
-      openMode: 'Abrir el calendario', openHover: 'Dejando el ratón sobre el reloj', openClick: 'Con clic en el icono de Gahgaah (otro clic lo cierra)',
+      clickNote: 'Al hacer clic en el icono de Gahgaah junto al reloj, el calendario siempre se abre; otro clic lo cierra.',
+      openMode: 'Abrir el calendario', openHover: 'Abrir al dejar el ratón sobre el reloj', openClick: 'Con clic en el icono de Gahgaah (otro clic lo cierra)',
       sunset: 'Puesta de sol', midnight: 'Medianoche islámica', m100: 'Igual que time.ir (hora oficial de Irán)', timesFor: 'Horarios del {d}',
       next: 'Mes siguiente', prev: 'Mes anterior', today: 'Volver a hoy', settings: 'Ajustes', back: 'Atrás', lang: 'Idioma',
       brand: 'Gahgaah', cityTitle: 'Ciudad para los horarios de oración', current: 'Actual:', search: 'Buscar', ph: 'Nombre de ciudad o coordenadas (p. ej. 40.42, -3.70)',
@@ -174,7 +180,8 @@
       trayShow: 'Mostrar calendario', trayQuit: 'Salir', tip: 'Gahgaah — calendario',
     },
     sv: {
-      openMode: 'Öppna kalendern', openHover: 'Genom att vila musen på klockan', openClick: 'Genom att klicka på Gahgaah-ikonen (klicka igen för att stänga)',
+      clickNote: 'Ett klick på Gahgaah-ikonen bredvid klockan öppnar alltid kalendern; klicka igen för att stänga.',
+      openMode: 'Öppna kalendern', openHover: 'Öppna när musen vilar på klockan', openClick: 'Genom att klicka på Gahgaah-ikonen (klicka igen för att stänga)',
       sunset: 'Solnedgång', midnight: 'Islamisk midnatt', m100: 'Som time.ir (Irans officiella tid)', timesFor: 'Tider för {d}',
       next: 'Nästa månad', prev: 'Föregående månad', today: 'Tillbaka till idag', settings: 'Inställningar', back: 'Tillbaka', lang: 'Språk',
       brand: 'Gahgaah', cityTitle: 'Stad för bönetider', current: 'Nuvarande:', search: 'Sök', ph: 'Stadsnamn eller koordinater (t.ex. 59.33, 18.07)',
@@ -192,7 +199,8 @@
       trayShow: 'Visa kalender', trayQuit: 'Avsluta', tip: 'Gahgaah — kalender',
     },
     de: {
-      openMode: 'Kalender öffnen', openHover: 'Maus auf der Uhr ruhen lassen', openClick: 'Klick auf das Gahgaah-Symbol (erneuter Klick schließt)',
+      clickNote: 'Ein Klick auf das Gahgaah-Symbol neben der Uhr öffnet den Kalender immer; ein weiterer Klick schließt ihn.',
+      openMode: 'Kalender öffnen', openHover: 'Öffnen, wenn die Maus auf der Uhr ruht', openClick: 'Klick auf das Gahgaah-Symbol (erneuter Klick schließt)',
       sunset: 'Sonnenuntergang', midnight: 'Islamische Mitternacht', m100: 'Wie time.ir (offizielle Zeit Irans)', timesFor: 'Zeiten für {d}',
       next: 'Nächster Monat', prev: 'Vorheriger Monat', today: 'Zurück zu heute', settings: 'Einstellungen', back: 'Zurück', lang: 'Sprache',
       brand: 'Gahgaah', cityTitle: 'Stadt für Gebetszeiten', current: 'Aktuell:', search: 'Suchen', ph: 'Stadtname oder Koordinaten (z. B. 52.52, 13.40)',
@@ -210,7 +218,8 @@
       trayShow: 'Kalender anzeigen', trayQuit: 'Beenden', tip: 'Gahgaah — Kalender',
     },
     fr: {
-      openMode: 'Ouverture du calendrier', openHover: 'En laissant la souris sur l’horloge', openClick: 'En cliquant sur l’icône Gahgaah (un autre clic le ferme)',
+      clickNote: 'Un clic sur l’icône Gahgaah près de l’horloge ouvre toujours le calendrier ; un autre clic le ferme.',
+      openMode: 'Ouverture du calendrier', openHover: 'Ouvrir quand la souris reste sur l’horloge', openClick: 'En cliquant sur l’icône Gahgaah (un autre clic le ferme)',
       sunset: 'Coucher du soleil', midnight: 'Minuit islamique', m100: 'Comme time.ir (heure officielle de l’Iran)', timesFor: 'Horaires du {d}',
       next: 'Mois suivant', prev: 'Mois précédent', today: 'Revenir à aujourd’hui', settings: 'Paramètres', back: 'Retour', lang: 'Langue',
       brand: 'Gahgaah', cityTitle: 'Ville pour les horaires de prière', current: 'Actuelle :', search: 'Rechercher', ph: 'Nom de ville ou coordonnées (ex. 48.86, 2.35)',

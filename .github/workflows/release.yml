@@ -64,3 +64,25 @@ jobs:
         with:
           name: Gahgaah-mac
           path: dist/Gahgaah-mac-*.dmg
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx electron-builder --linux tar.gz AppImage --x64 --publish never
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          gh release upload "v$v" dist/Gahgaah-linux-$v-*.tar.gz dist/Gahgaah-linux-$v-*.AppImage --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gahgaah-linux
+          path: |
+            dist/*.tar.gz
+            dist/*.AppImage

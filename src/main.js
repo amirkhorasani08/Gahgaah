@@ -11,6 +11,7 @@ const HIDE_AFTER_MS = 450;
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 const IS_MAC = process.platform === 'darwin';
+const IS_LINUX = process.platform === 'linux';
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 if (IS_MAC && app.dock) app.dock.hide(); // menu-bar app, no Dock icon
 
@@ -59,12 +60,27 @@ function exePath() {
 // so the switch in settings snapped back).
 const { execFileSync } = require('child_process');
 const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+// Linux: XDG autostart entry (~/.config/autostart/gahgaah.desktop)
+const linuxAutostartFile = () => path.join(app.getPath('appData'), 'autostart', 'gahgaah.desktop');
+function linuxExec() { return process.env.APPIMAGE || process.execPath; }
 function getAutostart() {
+  if (IS_LINUX) return fs.existsSync(linuxAutostartFile());
   if (IS_MAC) return !!app.getLoginItemSettings().openAtLogin;
   if (process.platform !== 'win32') return !!settings.autostartDev;
   try { execFileSync('reg', ['query', RUN_KEY, '/v', 'Gahgaah'], { stdio: 'ignore', windowsHide: true }); return true; } catch (e) { return false; }
 }
 function setAutostart(on) {
+  if (IS_LINUX) {
+    try {
+      if (on) {
+        fs.mkdirSync(path.dirname(linuxAutostartFile()), { recursive: true });
+        fs.writeFileSync(linuxAutostartFile(), ['[Desktop Entry]', 'Type=Application', 'Name=Gahgaah',
+          'Comment=Persian calendar', `Exec="${linuxExec()}" --hidden`, 'Terminal=false',
+          'X-GNOME-Autostart-enabled=true', ''].join('\n'));
+      } else if (fs.existsSync(linuxAutostartFile())) fs.unlinkSync(linuxAutostartFile());
+    } catch (e) { /* ignore */ }
+    return getAutostart();
+  }
   if (IS_MAC) { try { app.setLoginItemSettings({ openAtLogin: !!on, openAsHidden: true }); } catch (e) { /* ignore */ } return getAutostart(); }
   if (process.platform !== 'win32') { settings.autostartDev = !!on; return !!on; }
   try {
@@ -120,6 +136,10 @@ function clockZone(d) {
   const topH = w.y - b.y;
   const rightW = (b.x + b.width) - (w.x + w.width);
   const leftW = w.x - b.x;
+  // GNOME and similar: the clock sits in the middle of the top bar
+  if (IS_LINUX && topH > 0 && /gnome|unity|budgie|pantheon/i.test(process.env.XDG_CURRENT_DESKTOP || '')) {
+    return { x: b.x + b.width / 2 - cw / 2, y: b.y, w: cw, h: topH, edge: 'top', center: true };
+  }
   if (bottomH > 0) return { x: b.x + b.width - cw, y: w.y + w.height, w: cw, h: bottomH, edge: 'bottom' };
   if (topH > 0) return { x: b.x + b.width - cw, y: b.y, w: cw, h: topH, edge: 'top' };
   if (rightW > 0) return { x: w.x + w.width, y: b.y + b.height - 90, w: rightW, h: 90, edge: 'right' };
@@ -135,6 +155,7 @@ function placeWindow(d, zone) {
   let y = w.y + w.height - winH - gap;
   if (zone.edge === 'top') y = w.y + gap;
   if (zone.edge === 'left') x = w.x + gap;
+  if (zone.center) x = w.x + w.width / 2 - WIN_W / 2;
   win.setBounds({ x: Math.round(x), y: Math.round(Math.max(w.y, y)), width: WIN_W, height: winH });
 }
 
@@ -549,7 +570,7 @@ function badgedTrayIcon(jd) {
 let trayDayKey = '';
 function trayIcon(jd) {
   // Windows takes the multi-size .ico; macOS takes the PNG (+ @2x for Retina) sized for the menu bar.
-  const img = nativeImage.createFromPath(path.join(__dirname, 'tray', IS_MAC ? `day-${jd}.png` : `day-${jd}.ico`));
+  const img = nativeImage.createFromPath(path.join(__dirname, 'tray', (IS_MAC || IS_LINUX) ? `day-${jd}.png` : `day-${jd}.ico`));
   return img.isEmpty() ? nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }) : img;
 }
 function updateTray(force) {
@@ -561,7 +582,9 @@ function updateTray(force) {
   trayDayKey = key;
   tray.setImage(trayIcon(j.jd)); // update mark lives on the popup header, not the icon
   tray.setToolTip(trayTooltip(now));
+  if (IS_LINUX && trayMenu) tray.setContextMenu(trayMenu()); // Linux indicators show this menu on click
 }
+let trayMenu = null;
 function buildTray() {
   const j = Jalali.toJalali(new Date());
   tray = new Tray(trayIcon(j.jd), '8f2c1d4e-6b3a-4c9d-9e1f-2a5b7c8d0e11');
@@ -570,7 +593,7 @@ function buildTray() {
   powerMonitor.on('resume', () => updateTray(true));
   const menu = () => Menu.buildFromTemplate([
     ...(updateState.available ? [{ label: I18N.tr(settings.lang, 'updateAvailable') + ' (' + updateState.latest + ')', click: () => shell.openExternal(updateState.url) }, { type: 'separator' }] : []),
-    { label: trayTxt()[0], click: () => { showPopup(); pinned = true; win.focus(); } },
+    { label: trayTxt()[0], click: () => { if (IS_LINUX) { if (visible) hidePopup(); else { showPopup(); openedByClick = true; } } else { showPopup(); pinned = true; win.focus(); } } },
     { label: trayTxt()[1], type: 'checkbox', checked: getAutostart(), click: (it) => setAutostart(it.checked) },
     { type: 'separator' },
     { label: trayTxt()[2], click: () => { app.isQuitting = true; app.quit(); } },
@@ -584,6 +607,7 @@ function buildTray() {
     else { showPopup(); openedByClick = true; }
   });
   tray.on('right-click', () => tray.popUpContextMenu(menu()));
+  if (IS_LINUX) { trayMenu = menu; tray.setContextMenu(menu()); }
 }
 
 app.on('second-instance', () => { if (win) { showPopup(); pinned = true; win.focus(); } });
