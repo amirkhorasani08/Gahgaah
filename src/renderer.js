@@ -19,9 +19,9 @@ const forMac = (s) => (rz.platform === 'darwin' && typeof s === 'string' ? MAC_W
 const t = (key, vars) => forMac(I18N.tr(lang, key, vars));
 const D = (s) => I18N.digits(s, lang);
 const calOf = (id) => Calendars[id];
-const dateStr = (cal, date, withSlash) => {
+const dateStr = (cal, date, withSlash, withNum) => {
   const p = calOf(cal).from(date);
-  const mn = I18N.monthName(cal, p.m, lang);
+  const mn = I18N.monthName(cal, p.m, lang) + (withNum ? ' (' + D(p.m) + ')' : '');
   return withSlash ? D(p.d) + '/' + mn + '/' + D(p.y) : D(p.d) + ' ' + mn + ' ' + D(p.y);
 };
 const weekdayName = (date) => I18N.WEEKDAYS[lang][date.getDay()];
@@ -88,6 +88,7 @@ function goToday() {
   selDate = todayDate;
   renderHeader();
   renderMonth();
+  showDayPrayer(todayDate);
 }
 function refreshAll() { if (todayDate) { renderHeader(); renderMonth(); renderPrayer(); } }
 
@@ -96,7 +97,7 @@ function renderHeader() {
   $('dateMain').textContent = dateStr(mainCal, todayDate, true);
   // small line under the clock: Gregorian, or Solar Hijri when Gregorian is main
   const alt = mainCal === 'gregorian' ? 'jalali' : 'gregorian';
-  $('dateAlt').textContent = dateStr(alt, todayDate, false);
+  $('dateAlt').textContent = dateStr(alt, todayDate, false, true); // with month number, e.g. 25 December (12) 2026
   renderTodayEvent();
 }
 
@@ -129,7 +130,7 @@ function renderTodayEvent() {
 function renderMonth() {
   const cal = calOf(mainCal);
   const { y, m } = view;
-  $('monthTitle').textContent = I18N.monthName(mainCal, m, lang) + ' ' + D(y);
+  $('monthTitle').textContent = I18N.monthName(mainCal, m, lang) + ' (' + D(m) + ') ' + D(y);
   const first = cal.first(y, m);
   const len = cal.len(y, m);
   const startCol = (first.getDay() + 1) % 7; // Saturday = 0
@@ -149,7 +150,13 @@ function renderMonth() {
     if (eventsFor(date).length) { const dot = document.createElement('i'); dot.className = 'dot'; el.appendChild(dot); }
     el.addEventListener('mouseenter', () => showDayInfo(date));
     el.addEventListener('mouseleave', () => showDayInfo(selDate));
-    el.addEventListener('click', () => { selDate = date; renderMonth(); });
+    el.addEventListener('click', () => {
+      // click a day: its info and prayer times show below until another
+      // day is picked; clicking it again (or today) returns to today
+      selDate = (selDate && Calendars.sameDay(selDate, date) && !Calendars.sameDay(date, todayDate)) ? todayDate : date;
+      renderMonth();
+      showDayPrayer(selDate);
+    });
     grid.appendChild(el);
   }
   showDayInfo(selDate || first);
@@ -201,6 +208,7 @@ function shiftMonth(delta) {
   const tp = calOf(mainCal).from(todayDate);
   selDate = tp.y === view.y && tp.m === view.m ? todayDate : null;
   renderMonth();
+  showDayPrayer(todayDate);
 }
 // right-hand › = next, left-hand ‹ = previous (mirrored for English)
 $('prevM').addEventListener('click', () => shiftMonth(-1));
@@ -211,8 +219,12 @@ document.addEventListener('wheel', (e) => { if (!$('mainView').hidden && e.targe
 // ---------- prayer times ----------
 const PRAYERS = [
   { k: 'fajr', cls: 'fajr' }, { k: 'sunrise', cls: 'sunrise' }, { k: 'dhuhr', cls: 'dhuhr' },
-  { k: 'asr', cls: 'asr' }, { k: 'maghrib', cls: 'maghrib' }, { k: 'isha', cls: 'isha' },
+  { k: 'asr', cls: 'asr' }, { k: 'sunset', cls: 'sunset' }, { k: 'maghrib', cls: 'maghrib' },
+  { k: 'isha', cls: 'isha' }, { k: 'midnight', cls: 'midnight' },
 ];
+let dayView = null;      // Date whose prayer times are shown instead of today's (null = today)
+let dayPrayer = null;    // times for dayView
+const dayCache = {};     // "DD-MM-YYYY|lat,lon|method" -> times
 const clean = (x) => String(x || '').slice(0, 5);
 const enabledPrayers = () => {
   const on = (settings && settings.prayers) || ['fajr', 'dhuhr', 'maghrib'];
@@ -227,7 +239,7 @@ async function loadPrayer(force) {
   $('cityName').textContent = c.name;
   if (!force && key === prayerKey && prayer) { renderPrayer(); return; }
   try {
-    const cached = JSON.parse(localStorage.getItem('pray2') || 'null');
+    const cached = JSON.parse(localStorage.getItem('pray3') || 'null');
     if (!force && cached && cached.key === key) { prayer = cached.t; prayerKey = key; renderPrayer(); return; }
   } catch (e) { /* ignore */ }
   try {
@@ -235,16 +247,33 @@ async function loadPrayer(force) {
     prayer = {};
     PRAYERS.forEach((p) => { prayer[p.k] = clean(r[p.k]); });
     prayerKey = key;
-    localStorage.setItem('pray2', JSON.stringify({ key, t: prayer }));
+    localStorage.setItem('pray3', JSON.stringify({ key, t: prayer }));
     renderPrayer();
   } catch (e) {
     $('nextPrayer').textContent = t('offline');
     setTimeout(() => loadPrayer(true), 60000);
   }
 }
+async function showDayPrayer(date) {
+  if (!settings) return;
+  if (!date || !todayDate || Calendars.sameDay(date, todayDate)) { dayView = null; dayPrayer = null; renderPrayer(); return; }
+  dayView = date;
+  const c = settings.city;
+  const ds = pad(date.getDate()) + '-' + pad(date.getMonth() + 1) + '-' + date.getFullYear();
+  const key = ds + '|' + c.lat.toFixed(4) + ',' + c.lon.toFixed(4) + '|' + settings.method;
+  if (dayCache[key]) { dayPrayer = dayCache[key]; renderPrayer(); return; }
+  dayPrayer = null; renderPrayer();
+  try {
+    const r = await rz.prayer({ lat: c.lat, lon: c.lon, date: ds });
+    const tm = {}; PRAYERS.forEach((p) => { tm[p.k] = clean(r[p.k]); });
+    dayCache[key] = tm;
+    if (dayView && Calendars.sameDay(dayView, date)) { dayPrayer = tm; renderPrayer(); }
+  } catch (e) { if (dayView === date) $('nextPrayer').textContent = t('offline'); }
+}
 function renderPrayer() {
   const row = $('prayerRow');
   const list = enabledPrayers();
+  const shown = dayView ? dayPrayer : prayer;
   row.innerHTML = '';
   row.style.gridTemplateColumns = 'repeat(' + Math.min(3, Math.max(1, list.length)) + ', 1fr)';
   $('nextPrayer').textContent = '';
@@ -253,28 +282,38 @@ function renderPrayer() {
     el.className = 'pchip ' + p.cls;
     el.id = 'p-' + p.k;
     const l = document.createElement('div'); l.className = 'pl'; l.textContent = t(p.k);
-    const v = document.createElement('div'); v.className = 'pt'; v.textContent = prayer && prayer[p.k] ? D(prayer[p.k]) : '--:--';
+    const v = document.createElement('div'); v.className = 'pt'; v.textContent = shown && shown[p.k] ? D(shown[p.k]) : '--:--';
     el.append(l, v);
     row.appendChild(el);
   });
   $('prayer').hidden = list.length === 0;
-  if (settings) $('cityName').textContent = settings.city.name;
-  updateNextPrayer(new Date());
+  if (settings) { $('cityName').textContent = settings.city.name; $('cityName').title = settings.city.name; }
+  $('prayer').classList.toggle('other-day', !!dayView);
+  if (dayView) $('nextPrayer').textContent = t('timesFor', { d: weekdayName(dayView) + ' ' + dateStr(mainCal, dayView, false) });
+  else updateNextPrayer(new Date());
 }
 function updateNextPrayer(now) {
-  if (!prayer) return;
+  if (!prayer || dayView) return;
   const list = enabledPrayers().filter((p) => prayer[p.k]);
   if (!list.length) return;
   const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const items = list.map((p) => { const [h, m] = prayer[p.k].split(':').map(Number); return { k: p.k, id: 'p-' + p.k, at: h * 60 + m }; });
-  let next = items.find((x) => x.at > mins);
-  let diff;
-  if (next) diff = next.at - mins; else { next = items[0]; diff = next.at + 1440 - mins; }
+  // each time's next occurrence (midnight can fall after 00:00)
+  const items = list.map((p) => {
+    const [h, m] = prayer[p.k].split(':').map(Number);
+    let d = h * 60 + m - mins; if (d <= 0) d += 1440;
+    return { k: p.k, id: 'p-' + p.k, diff: d };
+  });
+  const next = items.reduce((a, b) => (b.diff < a.diff ? b : a));
+  const diff = next.diff;
   items.forEach((x) => { const el = $(x.id); if (el) el.classList.toggle('next', x === next); });
   const h = Math.floor(diff / 60), m = Math.floor(diff % 60);
   const tm = h ? t('hm', { h: D(h), m: D(m) }) : t('m', { m: D(m) });
   $('nextPrayer').textContent = t('until', { p: t(next.k), t: tm });
 }
+
+// At 100% opacity the card is fully solid: no frosted-glass blur and no
+// see-through background, so windows behind it don't show as a halo.
+function applySolid(op) { document.documentElement.classList.toggle('solid', (op || 100) >= 100); }
 
 // ---------- themes ----------
 const THEMES = ['violet', 'win11', 'win11light', 'mono', 'ocean', 'sunset', 'forest', 'rose'];
@@ -358,7 +397,7 @@ async function setCity(city) {
   $('curCity').textContent = city.name;
   $('curCoords').textContent = city.lat.toFixed(4) + ', ' + city.lon.toFixed(4);
   msg(t('saved') + ' ' + city.name);
-  prayer = null; prayerKey = '';
+  prayer = null; prayerKey = ''; dayView = null; dayPrayer = null;
   loadPrayer(true);
 }
 const toLatin = (s) => s.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫]/g, '.').replace(/[،]/g, ',');
@@ -398,7 +437,8 @@ $('autostart').addEventListener('change', async (e) => { settings = await rz.set
 $('delay').addEventListener('input', (e) => { $('delayVal').textContent = D(e.target.value) + ' ms'; });
 $('delay').addEventListener('change', async (e) => { settings = await rz.setSettings({ hoverDelay: parseInt(e.target.value, 10) }); });
 $('method').addEventListener('change', async (e) => { settings = await rz.setSettings({ method: parseInt(e.target.value, 10) }); prayer = null; prayerKey = ''; loadPrayer(true); });
-$('opacity').addEventListener('input', (e) => { $('opacityVal').textContent = D(e.target.value) + '%'; rz.setSettings({ opacity: parseInt(e.target.value, 10) }).then((s2) => { settings = s2; }); });
+$('updMark').addEventListener('click', () => { if (updateInfo && updateInfo.url) rz.open(updateInfo.url); else openSettings(); });
+$('opacity').addEventListener('input', (e) => { $('opacityVal').textContent = D(e.target.value) + '%'; applySolid(parseInt(e.target.value, 10)); rz.setSettings({ opacity: parseInt(e.target.value, 10) }).then((s2) => { settings = s2; }); });
 $('calSel').addEventListener('change', async (e) => { mainCal = e.target.value; settings = await rz.setSettings({ calendar: mainCal }); goToday(); });
 $('langSel').addEventListener('change', (e) => setLang(e.target.value));
 $('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSettings({ fullscreenGuard: e.target.checked }); });
@@ -407,6 +447,11 @@ $('fsGuard').addEventListener('change', async (e) => { settings = await rz.setSe
 function renderUpdate() {
   const badge = $('gearBadge');
   if (badge) badge.hidden = !(updateInfo && updateInfo.available);
+  const mark = $('updMark');
+  if (mark) {
+    mark.hidden = !(updateInfo && updateInfo.available);
+    if (!mark.hidden) mark.title = t('updateAvailable') + ' (' + D(updateInfo.latest) + ')';
+  }
   const st = $('updateStatus');
   const btn = $('checkUpdate');
   if (!st || !btn) return;
@@ -446,6 +491,7 @@ new ResizeObserver(() => rz.resize(document.body.scrollHeight)).observe(document
   lang = I18N.LANGS.some((l) => l.id === settings.lang) ? settings.lang : 'fa';
   mainCal = CAL_IDS.includes(settings.calendar) ? settings.calendar : 'jalali';
   applyTheme(settings.theme);
+  applySolid(settings.opacity);
   applyLang();
   renderUpdate();
   tick();

@@ -277,3 +277,16 @@ select option { background: var(--bg-solid); color: var(--text); }
 .upd-mark[hidden] { display: none; }
 .upd-mark:hover { animation: none; filter: brightness(1.1); }
 @keyframes updPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,59,48,.55); } 50% { box-shadow: 0 0 0 6px rgba(255,59,48,0); } }
+
+/* ---------- v1.7 ---------- */
+/* 100% opacity = solid card: no blur, no see-through background */
+.solid .card { background: var(--bg-solid); backdrop-filter: none; }
+/* long city names: the city shrinks with an ellipsis, the countdown never wraps */
+.prayer-head #cityName { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prayer-head .pin-ico { flex: none; }
+.next-prayer { flex: none; white-space: nowrap; margin-right: 0; margin-inline-start: 6px; }
+.pchip.sunset { background: linear-gradient(160deg, rgba(255,120,70,0.32), rgba(160,60,120,0.22)); }
+.pchip.midnight { background: linear-gradient(160deg, rgba(40,40,110,0.45), rgba(10,10,40,0.35)); }
+/* times of a picked day (not today) */
+.prayer.other-day { border-color: var(--accent1); }
+.prayer.other-day .next-prayer { color: var(--teal); }

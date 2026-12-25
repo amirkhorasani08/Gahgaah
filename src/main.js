@@ -143,6 +143,9 @@ function showPopup() {
   curZone = clockZone(curDisplay);
   placeWindow(curDisplay, curZone);
   win.webContents.send('popup:show');
+  win.webContents.send('update:state', publicUpdate());
+  // re-check quietly if the last check is old (e.g. the PC slept for days)
+  if (Date.now() - updateState.checkedAt > 3 * 3600 * 1000) checkForUpdate();
   win.showInactive(); // never steal focus from what the user is doing
   win.setAlwaysOnTop(true, 'pop-up-menu');
   visible = true;
@@ -169,7 +172,7 @@ function poll() {
       if (!dwellStart) dwellStart = now;
       // Prefetch the fullscreen check while dwelling, so the PowerShell
       // query overlaps the hover delay instead of adding to it.
-      if (process.platform === 'win32' && now - dwellStart > 100 && Date.now() - guardCache.at > 1200) fullscreenBlocks();
+      if (process.platform === 'win32' && now - dwellStart > 100 && Date.now() - guardCache.at > 800) fullscreenBlocks();
       if (now - dwellStart >= settings.hoverDelay) {
         if (process.platform !== 'win32') { showPopup(); lastInside = now; dwellStart = 0; }
         else if (!guardChecking) {
@@ -204,13 +207,24 @@ async function getJSON(url) {
   } finally { clearTimeout(t); }
 }
 
+// Calculation methods. Aladhan ids, plus 100 = "time.ir": a custom set
+// (Fajr 18°, Maghrib 4.3°, Isha 14°, Jafari midnight) calibrated so the
+// times match time.ir (the Iranian official-time site), which has no
+// public API for arbitrary coordinates.
+function methodQuery(method) {
+  const m = Number(method);
+  if (m === 100) return 'method=99&methodSettings=18,4.3,14&midnightMode=1';
+  // Shia methods: midnight = halfway from sunset to Fajr (نیمه‌شب شرعی)
+  const jafari = m === 7 || m === 0;
+  return 'method=' + (Number.isFinite(m) ? m : 7) + (jafari ? '&midnightMode=1' : '');
+}
 ipcMain.handle('prayer', async (_e, { lat, lon, date }) => {
-  // date = DD-MM-YYYY (Gregorian). Method 7 = University of Tehran.
-  const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lon}&method=${settings.method}`;
+  // date = DD-MM-YYYY (Gregorian).
+  const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lon}&${methodQuery(settings.method)}`;
   const j = await getJSON(url);
   const t = j && j.data && j.data.timings;
   if (!t) throw new Error('bad response');
-  return { fajr: t.Fajr, sunrise: t.Sunrise, dhuhr: t.Dhuhr, asr: t.Asr, maghrib: t.Maghrib, isha: t.Isha };
+  return { fajr: t.Fajr, sunrise: t.Sunrise, dhuhr: t.Dhuhr, asr: t.Asr, sunset: t.Sunset, maghrib: t.Maghrib, isha: t.Isha, midnight: t.Midnight };
 });
 
 ipcMain.handle('holidays', async (_e, { jy, jm }) => {
@@ -331,9 +345,14 @@ const EXEMPT_PROCS = new Set([
   'smartscreen', 'widgets', 'widgetservice', 'securityhealthsystray', 'ctfmon', 'fontdrvhost', 'csrss', 'winlogon',
 ]);
 const EXEMPT_CLASSES = new Set(['progman', 'workerw', 'shell_traywnd', 'shell_secondarytraywnd', 'notifyiconoverflowwindow']);
+// The query runs in ONE long-lived PowerShell process: the C# helper is
+// compiled once, then each request is a line on stdin and the answer a
+// line on stdout. The script goes in with -EncodedCommand (UTF-16LE
+// base64); passing it with -Command broke on the embedded quotes and
+// here-string, so the check failed silently and never blocked (v1.6.x).
 const FG_PS = [
   "$ErrorActionPreference='SilentlyContinue'",
-  'Add-Type @"',
+  'Add-Type -TypeDefinition @"',
   'using System; using System.Runtime.InteropServices; using System.Text;',
   'public class GG {',
   ' [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
@@ -347,56 +366,99 @@ const FG_PS = [
   ' [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)] public struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }',
   '}',
   '"@',
-  '$h=[GG]::GetForegroundWindow(); if ($h -eq [IntPtr]::Zero) { exit }',
-  '$r=New-Object GG+RECT; [void][GG]::GetWindowRect($h,[ref]$r)',
-  '$mon=[GG]::MonitorFromWindow($h,2); $mi=New-Object GG+MONITORINFO; $mi.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($mi); [void][GG]::GetMonitorInfo($mon,[ref]$mi)',
-  '$procId=0; [void][GG]::GetWindowThreadProcessId($h,[ref]$procId)',
-  '$p=(Get-Process -Id $procId).ProcessName',
-  '$sb=New-Object System.Text.StringBuilder 256; [void][GG]::GetClassName($h,$sb,256)',
-  '$quns=5; [void][GG]::SHQueryUserNotificationState([ref]$quns)',
-  '"$p|$($sb.ToString())|$($r.Left)|$($r.Top)|$($r.Right)|$($r.Bottom)|$($mi.rcMonitor.Left)|$($mi.rcMonitor.Top)|$($mi.rcMonitor.Right)|$($mi.rcMonitor.Bottom)|$quns"',
+  'function Q {',
+  '  $quns=5; [void][GG]::SHQueryUserNotificationState([ref]$quns)',
+  '  $h=[GG]::GetForegroundWindow(); if ($h -eq [IntPtr]::Zero) { return "none|none|0|0|0|0|0|0|0|0|$quns" }',
+  '  $r=New-Object GG+RECT; [void][GG]::GetWindowRect($h,[ref]$r)',
+  '  $mon=[GG]::MonitorFromWindow($h,2); $mi=New-Object GG+MONITORINFO; $mi.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($mi); [void][GG]::GetMonitorInfo($mon,[ref]$mi)',
+  '  $procId=0; [void][GG]::GetWindowThreadProcessId($h,[ref]$procId)',
+  '  $p=""; try { $p=(Get-Process -Id $procId -ErrorAction Stop).ProcessName } catch { $p="unknown" }',
+  '  $sb=New-Object System.Text.StringBuilder 256; [void][GG]::GetClassName($h,$sb,256)',
+  '  return "$p|$($sb.ToString())|$($r.Left)|$($r.Top)|$($r.Right)|$($r.Bottom)|$($mi.rcMonitor.Left)|$($mi.rcMonitor.Top)|$($mi.rcMonitor.Right)|$($mi.rcMonitor.Bottom)|$quns"',
+  '}',
+  '[Console]::Out.WriteLine("ready"); [Console]::Out.Flush()',
+  'while ($true) {',
+  '  $line=[Console]::In.ReadLine(); if ($line -eq $null) { break }',
+  '  $out="err"; try { $out=Q } catch { $out="err" }',
+  '  [Console]::Out.WriteLine($out); [Console]::Out.Flush()',
+  '}',
 ].join('\n');
+const { spawn } = require('child_process');
+let guardProc = null, guardBuf = '', guardWaiters = [], guardFails = 0;
+function startGuardProc() {
+  try {
+    const enc = Buffer.from(FG_PS, 'utf16le').toString('base64');
+    guardProc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc],
+      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+    guardBuf = '';
+    guardProc.stdout.setEncoding('utf8');
+    guardProc.stdout.on('data', (chunk) => {
+      guardBuf += chunk;
+      let i;
+      while ((i = guardBuf.indexOf('\n')) >= 0) {
+        const line = guardBuf.slice(0, i).trim();
+        guardBuf = guardBuf.slice(i + 1);
+        if (!line || line === 'ready') continue;
+        const w = guardWaiters.shift();
+        if (w) w(line);
+      }
+    });
+    const dead = () => { guardProc = null; guardWaiters.splice(0).forEach((w) => w('')); };
+    guardProc.on('exit', dead);
+    guardProc.on('error', dead);
+  } catch (e) { guardProc = null; }
+}
+function guardQuery() {
+  return new Promise((resolve) => {
+    if (!guardProc) startGuardProc();
+    if (!guardProc) { resolve(''); return; }
+    let done = false;
+    const finish = (line) => { if (done) return; done = true; resolve(line); };
+    guardWaiters.push(finish);
+    // First call also waits for PowerShell to start and compile (~1-2 s).
+    setTimeout(() => {
+      if (done) return;
+      const i = guardWaiters.indexOf(finish); if (i >= 0) guardWaiters.splice(i, 1);
+      if (++guardFails >= 3 && guardProc) { try { guardProc.kill(); } catch (e) { /* ignore */ } guardProc = null; guardFails = 0; }
+      finish('');
+    }, 4000);
+    try { guardProc.stdin.write('q\n'); } catch (e) { finish(''); }
+  });
+}
+function parseGuard(line) {
+  const f = String(line || '').trim().split('|');
+  if (f.length < 11) return false;
+  const proc = f[0].trim().toLowerCase();
+  const cls = f[1].trim().toLowerCase();
+  const [l, t, r, b, ml, mt, mr, mb] = f.slice(2, 10).map(Number);
+  const quns = Number(f[10] || 5);
+  const own = proc === 'gahgaah' || proc === 'electron' ||
+    proc === path.basename(exePath(), path.extname(exePath())).toLowerCase();
+  if (own) return false;
+  // QUNS (Windows' own report): 2 = a fullscreen app is running,
+  // 3 = Direct3D fullscreen game, 4 = presentation mode.
+  if (quns === 2 || quns === 3 || quns === 4) return true;
+  // Any other window covering the whole monitor (player, browser video,
+  // game). A maximised app only covers the work area, so it does not.
+  const fullscreen = r > l && b > t && l <= ml + 2 && t <= mt + 2 && r >= mr - 2 && b >= mb - 2;
+  return fullscreen && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls);
+}
 let guardCache = { at: 0, blocked: false };
 let guardPromise = null;
 function fullscreenBlocks() {
-  if (process.platform !== 'win32') return Promise.resolve(false);
-  if (Date.now() - guardCache.at < 1500) return Promise.resolve(guardCache.blocked);
+  if (process.platform !== 'win32' || settings.fullscreenGuard === false) return Promise.resolve(false);
+  if (Date.now() - guardCache.at < 1000) return Promise.resolve(guardCache.blocked);
   if (guardPromise) return guardPromise;
-  guardPromise = new Promise((resolve) => {
-    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', FG_PS],
-      { windowsHide: true, timeout: 5000 }, (err, stdout) => {
-        guardPromise = null;
-        let blocked = false;
-        try {
-          const f = String(stdout || '').trim().split('|');
-          if (f.length >= 10) {
-            const proc = f[0].trim().toLowerCase();
-            const cls = f[1].trim().toLowerCase();
-            const [l, t, r, b, ml, mt, mr, mb] = f.slice(2).map(Number);
-            const fullscreen = l <= ml + 2 && t <= mt + 2 && r >= mr - 2 && b >= mb - 2 && r > l && b > t;
-            const own = proc === 'gahgaah' || proc === 'electron' ||
-              proc === path.basename(exePath(), path.extname(exePath())).toLowerCase();
-            // QUNS: 3 = Direct3D fullscreen (games), 4 = presentation mode.
-            // Windows itself reports these, so games/players are caught
-            // even when their window rect does not match the monitor.
-            const quns = Number(f[10] || 5);
-            // Any window covering the whole monitor (player, browser
-            // video, game, unknown player) blocks; a merely maximised
-            // app only covers the work area, so it does not. Windows'
-            // own shell/Explorer windows stay exempt.
-            if (settings.fullscreenGuard !== false && !own &&
-                (quns === 2 || quns === 3 || quns === 4 ||
-                 (fullscreen && !EXEMPT_PROCS.has(proc) && !EXEMPT_CLASSES.has(cls)))) {
-              blocked = true;
-            }
-          }
-        } catch (e) { blocked = false; } // never break the calendar on detection failure
-        guardCache = { at: Date.now(), blocked };
-        resolve(blocked);
-      });
+  guardPromise = guardQuery().then((line) => {
+    guardPromise = null;
+    let blocked = false;
+    try { blocked = parseGuard(line); if (line) guardFails = 0; } catch (e) { blocked = false; } // never break the calendar on detection failure
+    guardCache = { at: Date.now(), blocked };
+    return blocked;
   });
   return guardPromise;
 }
+app.on('will-quit', () => { if (guardProc) { try { guardProc.kill(); } catch (e) { /* ignore */ } } });
 
 // ---------- keep the tray icon next to the clock (Windows) ----------
 // Windows 11 stores each tray icon under
@@ -417,7 +479,7 @@ function ensureTrayPromoted() {
     '  }',
     '}',
   ].join('\n');
-  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')],
     { windowsHide: true, timeout: 8000, env: { ...process.env, GAHGAAH_EXE: exePath() } }, () => { /* best effort */ });
 }
 
@@ -484,7 +546,7 @@ function updateTray(force) {
   const key = `${j.jy}-${j.jm}-${j.jd}|${settings.lang}|${settings.calendar}|${updateState.available ? updateState.latest : ''}`;
   if (!force && key === trayDayKey) return;
   trayDayKey = key;
-  tray.setImage(updateState.available ? badgedTrayIcon(j.jd) : trayIcon(j.jd));
+  tray.setImage(trayIcon(j.jd)); // update mark lives on the popup header, not the icon
   tray.setToolTip(trayTooltip(now));
 }
 function buildTray() {
@@ -520,10 +582,13 @@ app.whenReady().then(() => {
   // sign-in, since the app autostarts); the tray badge appears only
   // while a newer release exists and goes away once updated.
   setTimeout(() => { checkForUpdate(); }, 4000);
+  setInterval(() => { checkForUpdate(); }, 6 * 3600 * 1000);
+  powerMonitor.on('resume', () => setTimeout(() => checkForUpdate(), 15000));
   // Ask Windows to keep the tray icon next to the clock (not in the
   // ^ overflow). The registry entry appears after the icon is shown,
   // so retry a few times.
   [500, 1500, 4000, 10000, 30000, 90000].forEach((ms) => setTimeout(ensureTrayPromoted, ms));
+  if (process.platform === 'win32') setTimeout(startGuardProc, 2000);
   setInterval(poll, POLL_MS);
   // Make sure the window repositions when displays change.
   screen.on('display-metrics-changed', () => { if (visible) showPopup(); });

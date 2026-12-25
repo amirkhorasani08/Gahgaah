@@ -52,6 +52,7 @@
 
   const S = {
     fa: {
+      sunset: 'غروب آفتاب', midnight: 'نیمه‌شب شرعی', m100: 'مطابق time.ir (ساعت رسمی ایران)', timesFor: 'اوقات {d}',
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
       brand: 'گهگاه', cityTitle: 'شهر برای اوقات شرعی', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.58, 50.91)',
       prayerTitle: 'اوقات شرعی', method: 'روش محاسبه', showWhich: 'کدام اوقات نمایش داده شود:',
@@ -68,6 +69,7 @@
       trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     prs: {
+      sunset: 'غروب آفتاب', midnight: 'نیمه‌شب شرعی', m100: 'مطابق time.ir (ساعت رسمی ایران)', timesFor: 'اوقات {d}',
       next: 'ماه بعد', prev: 'ماه قبل', today: 'برگشت به امروز', settings: 'تنظیمات', back: 'بازگشت', lang: 'زبان',
       brand: 'گهگاه', cityTitle: 'شهر برای اوقات نماز', current: 'فعلی:', search: 'جستجو', ph: 'نام شهر یا مختصات (مثلاً 34.52, 69.18)',
       prayerTitle: 'اوقات نماز', method: 'روش محاسبه', showWhich: 'کدام اوقات نشان داده شود:',
@@ -84,6 +86,7 @@
       trayShow: 'نمایش تقویم', trayQuit: 'خروج', tip: 'گهگاه — تقویم',
     },
     ps: {
+      sunset: 'لمرلوېده', midnight: 'شرعي نیمه شپه', m100: 'د time.ir سره سم (د ایران رسمي وخت)', timesFor: 'د {d} وختونه',
       next: 'بله میاشت', prev: 'تېره میاشت', today: 'نن ته ستنېدل', settings: 'امستنې', back: 'شاته', lang: 'ژبه',
       brand: 'گهگاه', cityTitle: 'د لمانځه وختونو لپاره ښار', current: 'اوسنی:', search: 'لټون', ph: 'د ښار نوم یا مختصات (لکه 34.52, 69.18)',
       prayerTitle: 'د لمانځه وختونه', method: 'د محاسبې طریقه', showWhich: 'کوم وختونه وښودل شي:',
@@ -96,10 +99,11 @@
       m7: 'د تهران پوهنتون د جیوفزیک انستیتیوت', m0: 'شیعه اثنی‌عشري (قم)', m4: 'ام‌القری (مکه)', m5: 'د مصر د مساحت اداره', m1: 'د کراچۍ د اسلامي علومو پوهنتون',
       t_violet: 'بنفش', t_win11: 'وینډوز ۱۱', t_win11light: 'وینډوز ۱۱ روښانه', t_mono: 'تور او سپین', t_ocean: 'سمندر', t_sunset: 'لمرلوېده', t_forest: 'ځنګل', t_rose: 'ګلابي',
       checkUpdate: 'د نوې نسخې کتل', checking: 'کتل روان دي…', updateAvailable: 'نوې نسخه شته', upToDate: 'ستاسو نسخه تازه ده', updateError: 'د نوې نسخې کتل ونه شول', getUpdate: 'نوې نسخه ترلاسه کړئ',
-      fsTitle: 'إخفاء التقويم أثناء تشغيل لعبة أو مشغّل بملء الشاشة؟', trayHint: 'د گهگاه آیکون د ساعت ترڅنګ وي؛ که په پټه برخه (^) کې وي، په موږک یې د ساعت ترڅنګ راکاږئ.',
+      fsTitle: 'کله چې لوبه یا ویډیو پلېیر بشپړه پرده وي، کلیز مه ښکاره کوه', trayHint: 'د گهگاه آیکون د ساعت ترڅنګ وي؛ که په پټه برخه (^) کې وي، په موږک یې د ساعت ترڅنګ راکاږئ.',
       trayShow: 'کلیز ښودل', trayQuit: 'وتل', tip: 'گهگاه — کلیز',
     },
     ar: {
+      sunset: 'الغروب', midnight: 'منتصف الليل الشرعي', m100: 'وفق time.ir (التوقيت الرسمي لإيران)', timesFor: 'أوقات {d}',
       next: 'الشهر التالي', prev: 'الشهر السابق', today: 'العودة إلى اليوم', settings: 'الإعدادات', back: 'رجوع', lang: 'اللغة',
       brand: 'گهگاه', cityTitle: 'المدينة لأوقات الصلاة', current: 'الحالية:', search: 'بحث', ph: 'اسم المدينة أو الإحداثيات (مثل 21.42, 39.82)',
       prayerTitle: 'أوقات الصلاة', method: 'طريقة الحساب', showWhich: 'الأوقات المعروضة:',
@@ -116,6 +120,7 @@
       trayShow: 'عرض التقويم', trayQuit: 'خروج', tip: 'گهگاه — التقويم',
     },
     en: {
+      sunset: 'Sunset', midnight: 'Islamic midnight', m100: 'Same as time.ir (Iran official time)', timesFor: 'Times for {d}',
       next: 'Next month', prev: 'Previous month', today: 'Back to today', settings: 'Settings', back: 'Back', lang: 'Language',
       brand: 'Gahgaah', cityTitle: 'City for prayer times', current: 'Current:', search: 'Search', ph: 'City name or coordinates (e.g. 35.69, 51.39)',
       prayerTitle: 'Prayer times', method: 'Calculation method', showWhich: 'Times to show:',
